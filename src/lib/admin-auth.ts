@@ -49,25 +49,47 @@ export async function isAdminAuthenticated() {
   return isValidSessionToken(jar.get(COOKIE_NAME)?.value);
 }
 
-export function sessionCookieOptions(token: string) {
+/**
+ * Only mark the session cookie `Secure` when the request actually arrived
+ * over HTTPS. Behind reverse proxies the real protocol is in
+ * `x-forwarded-proto`; without a proxy we fall back to the request URL.
+ *
+ * Previously this was tied to NODE_ENV === "production", which broke
+ * admin logins on plain-HTTP production deployments: the browser silently
+ * dropped the Secure cookie, so every authenticated request
+ * (e.g. GET /api/demo-sessions) returned 401.
+ */
+export function isSecureRequest(request: Request): boolean {
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  if (forwardedProto) {
+    return forwardedProto.split(",")[0].trim() === "https";
+  }
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function sessionCookieOptions(token: string, secure = false) {
   return {
     name: COOKIE_NAME,
     value: token,
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: MAX_AGE_SECONDS,
   };
 }
 
-export function clearSessionCookieOptions() {
+export function clearSessionCookieOptions(secure = false) {
   return {
     name: COOKIE_NAME,
     value: "",
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: 0,
   };

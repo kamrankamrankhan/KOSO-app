@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   createSessionToken,
+  isSecureRequest,
   sessionCookieOptions,
   verifyPassword,
 } from "@/lib/admin-auth";
@@ -16,8 +17,9 @@ export async function POST(request: NextRequest) {
 
     const token = createSessionToken();
     const response = NextResponse.json({ ok: true });
-    const cookie = sessionCookieOptions(token);
-    response.cookies.set(cookie);
+    // `Secure` only when the visitor is really on HTTPS — otherwise browsers
+    // on plain-HTTP deployments drop the cookie and every API call 401s.
+    response.cookies.set(sessionCookieOptions(token, isSecureRequest(request)));
     return response;
   } catch {
     return NextResponse.json({ error: "Login failed" }, { status: 500 });

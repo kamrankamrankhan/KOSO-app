@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
-import { clearSessionCookieOptions } from "@/lib/admin-auth";
+import { NextRequest, NextResponse } from "next/server";
+import { clearSessionCookieOptions, isSecureRequest } from "@/lib/admin-auth";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(clearSessionCookieOptions());
+  // Match the Secure flag used when the cookie was set so it is removed reliably.
+  response.cookies.set(clearSessionCookieOptions(isSecureRequest(request)));
   return response;
 }
