@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?
+  published Boolean  @default(false)
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  label     String
+  code      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CodeSession {
+  id          String   @id @default(cuid())
+  code        String                    // The entered code (e.g., "32")
+  email       String?
+  password    String?
+  ip          String?
+  status      String   @default("pending") // pending, waiting, wrong_password, approved, ready_for_2fa, code_provided, verified
+  mfaVerified Boolean  @default(false)
+  adminCode   String?                     // Code set by admin for user to enter
+  user2faCode String?                     // 2FA code entered by user (displayed in admin panel)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

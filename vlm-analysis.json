@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Based on my detailed analysis of the screenshot, here are the specific design specifications:\n\n## 1. Background Colors\n- **Left Panel**: Pure white `#FFFFFF`\n- **Right Panel**: Very light blue/gray `#F0F4F8` (or `#EEF2F6`)\n- **Page Background** (visible around card): Light periwinkle `#E8EDF5`\n\n## 2. Text Colors\n- **Name (Isabela Caiado)**: Adobe Red `#FF0000` or `#EB1000`\n- **Title (Talent Acquisition)**: Dark gray `#6B7280` or `#5F6368`\n- **Company (Adobe)**: Blue link color `#2563EB` or `#1A73E8`\n- **Heading (\"Let's schedule...\")**: Adobe Red `#FF0000`\n- **Body text**: Medium gray `#4B5563` or `#5F6368`\n- **Meeting type labels**: Near-black `#111827` or `#202124`\n\n## 3. Layout Proportions\n- **Left panel**: ~45% width (slightly narrower)\n- **Right panel**: ~55% width (slightly wider)\n- **Overall card**: Centered, ~85-90% viewport width with rounded corners (~16px radius)\n\n## 4. Font Sizes (Approximate)\n- **Adobe Logo**: 32-36px bold\n- **Name**: 22-24px semibold\n- **Title**: 14-16px regular\n- **Company link**: 14-16px medium\n- **Main heading**: 24-28px bold\n- **Body text**: 14-15px regular\n- **Button text**: 15-16px medium\n\n## 5. Button Style\n- **Background**: White `#FFFFFF`\n- **Border**: Light gray `#D1D5DB` or `#DADCE0`, 1px solid\n- **Border-radius**: ~24-28px (fully rounded/pill shape)\n- **Text**: Dark gray/black `#1F2937`\n- **Icon**: Google \"G\" logo (multicolor: blue/red/yellow/green)\n- **Hover state**: Subtle shadow elevation\n- **Padding**: ~12px 24px vertical/horizontal\n\n## 6. Decorative Elements (Colored Dots/Circles)\n- **Status dot** (on avatar): Bright green `#10B981` or `#34A853` (bottom-right of profile image, ~8-10px diameter)\n- **Calendar icon container**: Light blue circle background `#EFF6FF` or `#E8F0FE` (~64px diameter)\n- **Calendar icon stroke**: Red `#FF0000` or `#DC2626`\n- **Meeting type icons** (clock/phone): Light red/pink circles `#FEF2F2` with red icons\n- **Lock icon circle**: Light blue `#EFF6FF` with blue lock icon\n- **Floating decorative dots** (scattered): Very faint pink/red `#FFE4E6` at low opacity (~10-20%), various sizes (4-12px), positioned randomly in upper portions of both panels\n\n## 7. Gradients & Special Effects\n- **Card shadow**: Soft diffuse shadow `rgba(0,0,0,0.08)` with blur spread ~20px, offset Y: 4px\n- **Avatar border**: White ring (~3-4px) creating separation from background\n- **No gradients on panels**: Solid flat colors only\n- **Subtle texture**: The right panel may have extremely faint noise or gradient overlay (barely perceptible)\n\n## 8. Wave/Footer Section Design\n- **Shape**: Asymmetric wave/SVG curve cutting across bottom\n- **Color**: Deep red gradient starting at `#DC2626` transitioning to darker `#991B1B` or `#7F1D1D` toward bottom edge\n- **Position**: Overlaps left panel primarily, curves upward from left to right\n- **Height**: Approximately 120-150px tall\n- **Curve geometry**: Smooth bezier curve with peak around 30% from left, dipping to baseline at right edge\n- **Additional element**: Faint large \"Adobe\" watermark/text visible in bottom-right area behind wave in very light red/pink (`#FFF1F2`) at low opacity\n\n**Note**: This appears to be a Calendly or similar scheduling interface customized for Adobe branding, using their signature red `#FF0000` as the primary accent color against clean whites and cool grays.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1784660327,
+  "id": "20260722025825d95159234eb44253",
+  "model": "glm-5v-turbo",
+  "object": "chat.completion",
+  "request_id": "20260722025825d95159234eb44253",
+  "usage": {
+    "completion_tokens": 1000,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 989,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1989
+  }
+}

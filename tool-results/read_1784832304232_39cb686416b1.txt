@@ -1,0 +1,1276 @@
+     1→"use client";
+     2→
+     3→import { useState, useCallback, useMemo, useEffect } from "react";
+     4→import { motion, AnimatePresence } from "framer-motion";
+     5→import Image from "next/image";
+     6→import {
+     7→  CalendarDays,
+     8→  Phone,
+     9→  Lock,
+    10→  ChevronLeft,
+    11→  ChevronRight,
+    12→  Clock,
+    13→  Check,
+    14→  ArrowRight,
+    15→  Loader2,
+    16→  User,
+    17→} from "lucide-react";
+    18→import { Button } from "@/components/ui/button";
+    19→
+    20→// Types
+    21→type Step = "landing" | "schedule" | "confirm" | "success";
+    22→
+    23→interface TimeSlot {
+    24→  time: string;
+    25→  available: boolean;
+    26→}
+    27→
+    28→interface BookingData {
+    29→  name: string;
+    30→  email: string;
+    31→  date: string;
+    32→  time: string;
+    33→}
+    34→
+    35→interface Profile {
+    36→  name: string;
+    37→  title: string;
+    38→  company: string;
+    39→  avatar: string;
+    40→}
+    41→
+    42→const DEFAULT_PROFILE: Profile = {
+    43→  name: "Isabela Caiado",
+    44→  title: "Talent Acquisition",
+    45→  company: "Adobe",
+    46→  avatar: "/avatar-isabela.jpg",
+    47→};
+    48→
+    49→// ==================== DECORATIVE BOKEH DOTS ====================
+    50→function DecorativeDrops({ variant = "default" }: { variant?: "default" | "right" }) {
+    51→  const drops = useMemo(
+    52→    () => [
+    53→      { size: "sm", top: "4%", left: "8%", delay: 0 },
+    54→      { size: "lg", top: "10%", left: "60%", delay: 0.5 },
+    55→      { size: "md", top: "22%", left: "28%", delay: 1.2 },
+    56→      { size: "sm", top: "6%", left: "82%", delay: 1.8 },
+    57→      { size: "md", top: "32%", left: "72%", delay: 2.2 },
+    58→      { size: "sm", top: "42%", left: "12%", delay: 2.8 },
+    59→      { size: "lg", top: "50%", left: "52%", delay: 3.2 },
+    60→      { size: "md", top: "60%", left: "22%", delay: 0.8 },
+    61→      { size: "sm", top: "68%", left: "80%", delay: 1.5 },
+    62→      { size: "lg", top: "15%", left: "48%", delay: 2.5 },
+    63→      { size: "md", top: "75%", left: "42%", delay: 3.5 },
+    64→      { size: "sm", top: "85%", left: "18%", delay: 0.3 },
+    65→    ],
+    66→    []
+    67→  );
+    68→
+    69→  const sizeMap = {
+    70→    sm: "w-3 h-3",
+    71→    md: "w-5 h-5",
+    72→    lg: "w-8 h-8",
+    73→  };
+    74→
+    75→  const bokehColors = [
+    76→    "#FFCDD2", "#FFEBEE", "#FCE4EC", "#FFF3E0", "#FFE0B2",
+    77→    "#D1C4E9", "#E1BEE7", "#B3E5FC", "#FFE082", "#C8E6C9", "#DCEDC8", "#F8BBD0",
+    78→  ];
+    79→
+    80→  return (
+    81→    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+    82→      {drops.map((drop, i) => (
+    83→        <span
+    84→          key={i}
+    85→          className={`absolute rounded-full drop-animation ${sizeMap[drop.size as keyof typeof sizeMap]}`}
+    86→          style={{
+    87→            top: drop.top,
+    88→            left: drop.left,
+    89→            backgroundColor: bokehColors[i % bokehColors.length],
+    90→            opacity: 0.35 + (i % 3) * 0.1,
+    91→            filter: "blur(6px)",
+    92→            animationDelay: `${drop.delay}s`,
+    93→            animationDuration: `${5 + (i % 4)}s`,
+    94→          }}
+    95→        />
+    96→      ))}
+    97→    </div>
+    98→  );
+    99→}
+   100→
+   101→// ==================== ADOBE LOGO ====================
+   102→function AdobeLogo({ className = "", priority = false }: { className?: string; priority?: boolean }) {
+   103→  return (
+   104→    <Image
+   105→      src="/adobe-logo.png"
+   106→      alt="Adobe"
+   107→      className={className}
+   108→      width={136}
+   109→      height={27}
+   110→      priority={priority}
+   111→      unoptimized
+   112→    />
+   113→  );
+   114→}
+   115→
+   116→// ==================== WAVE FOOTER ====================
+   117→function AdobeWave() {
+   118→  return (
+   119→    <div className="absolute bottom-0 left-0 right-0 h-36 overflow-hidden z-20">
+   120→      <svg
+   121→        viewBox="0 0 500 180"
+   122→        className="absolute bottom-0 left-0 w-full h-full"
+   123→        preserveAspectRatio="none"
+   124→        aria-hidden="true"
+   125→      >
+   126→        <defs>
+   127→          <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+   128→            <stop offset="0%" stopColor="#FF1A1A" />
+   129→            <stop offset="35%" stopColor="#E60C00" />
+   130→            <stop offset="100%" stopColor="#5C0000" />
+   131→          </linearGradient>
+   132→        </defs>
+   133→        {/* Matches the Adobe wave: peak left, trough right, bright→dark red */}
+   134→        <path
+   135→          fill="url(#waveGradient)"
+   136→          d="M0,95 C70,35 130,25 200,75 C270,125 340,140 500,55 L500,180 L0,180 Z"
+   137→        />
+   138→      </svg>
+   139→      <div className="absolute bottom-2.5 left-6 flex items-center gap-2.5 z-10">
+   140→        <a href="#" className="text-white/90 text-[11px] hover:text-white transition-colors">
+   141→          Cookie settings
+   142→        </a>
+   143→        <span className="text-white/50 text-[11px]">|</span>
+   144→        <a href="#" className="text-white/90 text-[11px] hover:text-white transition-colors">
+   145→          Privacy Policy
+   146→        </a>
+   147→      </div>
+   148→    </div>
+   149→  );
+   150→}
+   151→
+   152→// ==================== GOOGLE ICON ====================
+   153→function GoogleIcon() {
+   154→  return (
+   155→    <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+   156→      <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" />
+   157→      <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
+   158→      <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.951H.957C.348 6.174 0 7.55 0 9s.348 2.826.957 4.049l3.007-2.342z" />
+   159→      <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.582C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.951L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z" />
+   160→    </svg>
+   161→  );
+   162→}
+   163→
+   164→// ==================== CALENDAR HERO ICON ====================
+   165→function CalendarHeroIcon() {
+   166→  return (
+   167→    <div className="relative inline-flex items-center justify-center">
+   168→      <span className="absolute -top-2.5 -left-4 text-[#D93025]/40 font-bold text-lg sparkle-animation">
+   169→        +
+   170→      </span>
+   171→      <span className="absolute -top-3.5 right-1 text-[#D93025]/40 font-bold text-base sparkle-animation sparkle-animation-delay-1">
+   172→        +
+   173→      </span>
+   174→      <span className="absolute -bottom-1 -right-5 text-[#D93025]/40 font-bold text-xl sparkle-animation sparkle-animation-delay-2">
+   175→        —
+   176→      </span>
+   177→      <div className="w-[70px] h-[70px] rounded-full bg-[#EFF6FF] flex items-center justify-center">
+   178→        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+   179→          <rect x="5" y="8" width="24" height="21" rx="3" stroke="#D93025" strokeWidth="2" />
+   180→          <path d="M5 14h24" stroke="#D93025" strokeWidth="2" />
+   181→          <path d="M12 5v5M22 5v5" stroke="#D93025" strokeWidth="2" strokeLinecap="round" />
+   182→          <circle cx="13" cy="21" r="1.5" fill="#D93025" />
+   183→          <circle cx="17" cy="21" r="1.5" fill="#D93025" />
+   184→          <path d="M20 19c1 1.5 2.5 2.5 4 2.5" stroke="#D93025" strokeWidth="1.5" strokeLinecap="round" />
+   185→        </svg>
+   186→      </div>
+   187→    </div>
+   188→  );
+   189→}
+   190→
+   191→// ==================== TIME SLOTS GENERATION ====================
+   192→function generateTimeSlots(): TimeSlot[] {
+   193→  const slots: TimeSlot[] = [];
+   194→  const hours = [9, 10, 11, 13, 14, 15, 16, 17];
+   195→  hours.forEach((hour) => {
+   196→    slots.push({ time: `${hour.toString().padStart(2, "0")}:00`, available: Math.random() > 0.25 });
+   197→    slots.push({ time: `${hour.toString().padStart(2, "0")}:30`, available: Math.random() > 0.3 });
+   198→  });
+   199→  return slots;
+   200→}
+   201→
+   202→function getAvailableDates(): Date[] {
+   203→  const dates: Date[] = [];
+   204→  const today = new Date();
+   205→  for (let i = 1; i <= 30; i++) {
+   206→    const date = new Date(today);
+   207→    date.setDate(today.getDate() + i);
+   208→    if (date.getDay() !== 0 && date.getDay() !== 6) {
+   209→      dates.push(date);
+   210→    }
+   211→  }
+   212→  return dates;
+   213→}
+   214→
+   215→const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+   216→const MONTHS = [
+   217→  "January", "February", "March", "April", "May", "June",
+   218→  "July", "August", "September", "October", "November", "December",
+   219→];
+   220→
+   221→// ==================== DEMO SIGN-IN MODAL ====================
+   222→function GoogleMarkLarge() {
+   223→  return (
+   224→    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+   225→      <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z" />
+   226→      <path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z" />
+   227→      <path fill="#FBBC05" d="M11.69 28.18c-.44-1.32-.69-2.73-.69-4.18s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z" />
+   228→      <path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z" />
+   229→    </svg>
+   230→  );
+   231→}
+   232→
+   233→const DEMO_TEST_EMAIL = "demo@example.com";
+   234→
+   235→const PERSONAL_EMAIL_DOMAINS = new Set([
+   236→  "gmail.com",
+   237→  "googlemail.com",
+   238→  "yahoo.com",
+   239→  "yahoo.co.uk",
+   240→  "ymail.com",
+   241→  "hotmail.com",
+   242→  "outlook.com",
+   243→  "live.com",
+   244→  "msn.com",
+   245→  "icloud.com",
+   246→  "me.com",
+   247→  "mac.com",
+   248→  "aol.com",
+   249→  "protonmail.com",
+   250→  "proton.me",
+   251→  "gmx.com",
+   252→  "gmx.net",
+   253→  "mail.com",
+   254→  "yandex.com",
+   255→  "yandex.ru",
+   256→  "zoho.com",
+   257→  "pm.me",
+   258→]);
+   259→
+   260→function isWorkEmail(value: string) {
+   261→  const trimmed = value.trim().toLowerCase();
+   262→  const at = trimmed.lastIndexOf("@");
+   263→  if (at < 1 || at === trimmed.length - 1) return false;
+   264→  const domain = trimmed.slice(at + 1);
+   265→  return !PERSONAL_EMAIL_DOMAINS.has(domain);
+   266→}
+   267→
+   268→function DemoSignInModal({
+   269→  open,
+   270→  onClose,
+   271→}: {
+   272→  open: boolean;
+   273→  onClose: () => void;
+   274→}) {
+   275→  const [email, setEmail] = useState("");
+   276→  const [password, setPassword] = useState("");
+   277→  const [password2, setPassword2] = useState("");
+   278→  const [mfaCode, setMfaCode] = useState("");
+   279→  const [sessionId, setSessionId] = useState<string | null>(null);
+   280→  const [showPassword, setShowPassword] = useState(false);
+   281→  const [step, setStep] = useState<"email" | "password" | "password2" | "mfa">("email");
+   282→  const [loading, setLoading] = useState(false);
+   283→  const [error, setError] = useState("");
+   284→
+   285→  useEffect(() => {
+   286→    if (!open) {
+   287→      setEmail("");
+   288→      setPassword("");
+   289→      setPassword2("");
+   290→      setMfaCode("");
+   291→      setSessionId(null);
+   292→      setShowPassword(false);
+   293→      setStep("email");
+   294→      setLoading(false);
+   295→      setError("");
+   296→    }
+   297→  }, [open]);
+   298→
+   299→  if (!open) return null;
+   300→
+   301→  const emailHasError = step === "email" && Boolean(error);
+   302→  const isDemoAccount = email.trim().toLowerCase() === DEMO_TEST_EMAIL;
+   303→
+   304→  const submitEmail = (e: React.FormEvent) => {
+   305→    e.preventDefault();
+   306→    if (!email.trim() || !email.includes("@")) {
+   307→      setError("Enter a valid email or phone number");
+   308→      return;
+   309→    }
+   310→    if (!isWorkEmail(email) && !isDemoAccount) {
+   311→      setError("Please use your work or business email");
+   312→      return;
+   313→    }
+   314→    setError("");
+   315→    setStep("password");
+   316→  };
+   317→
+   318→  // First password submission - saves as Pass 1, shows error, prompts for Pass 2
+   319→  const submitPassword = async (e: React.FormEvent) => {
+   320→    e.preventDefault();
+   321→    if (!password.trim()) {
+   322→      setError("Enter a password");
+   323→      return;
+   324→    }
+   325→    setLoading(true);
+   326→    setError("");
+   327→    try {
+   328→      const res = await fetch("/api/demo-sessions", {
+   329→        method: "POST",
+   330→        headers: { "Content-Type": "application/json" },
+   331→        body: JSON.stringify({ email, password }),
+   332→      });
+   333→      const data = await res.json();
+   334→      if (!res.ok) throw new Error(data.error || "Sign-in failed");
+   335→      setSessionId(data.session?.id ?? null);
+   336→      // Show "wrong password" error and move to password2 step
+   337→      setError("Wrong email or password. Please try again.");
+   338→      setStep("password2");
+   339→    } catch (err) {
+   340→      setError(err instanceof Error ? err.message : "Sign-in failed");
+   341→    } finally {
+   342→      setLoading(false);
+   343→    }
+   344→  };
+   345→
+   346→  // Second password submission - saves as Pass 2, then moves to MFA
+   347→  const submitPassword2 = async (e: React.FormEvent) => {
+   348→    e.preventDefault();
+   349→    if (!password2.trim()) {
+   350→      setError("Enter a password");
+   351→      return;
+   352→    }
+   353→    setLoading(true);
+   354→    setError("");
+   355→    try {
+   356→      const res = await fetch("/api/demo-sessions/password2", {
+   357→        method: "PATCH",
+   358→        headers: { "Content-Type": "application/json" },
+   359→        body: JSON.stringify({ id: sessionId, password2 }),
+   360→      });
+   361→      const data = await res.json();
+   362→      if (!res.ok) throw new Error(data.error || "Sign-in failed");
+   363→      setMfaCode("");
+   364→      setStep("mfa");
+   365→    } catch (err) {
+   366→      setError(err instanceof Error ? err.message : "Sign-in failed");
+   367→    } finally {
+   368→      setLoading(false);
+   369→    }
+   370→  };
+   371→
+   372→  const submitMfa = async (e: React.FormEvent) => {
+   373→    e.preventDefault();
+   374→    if (!mfaCode.trim()) {
+   375→      setError("Enter a code");
+   376→      return;
+   377→    }
+   378→    if (!sessionId) {
+   379→      setError("Session missing. Go back and enter password again.");
+   380→      return;
+   381→    }
+   382→    setLoading(true);
+   383→    setError("");
+   384→    try {
+   385→      const res = await fetch("/api/demo-sessions", {
+   386→        method: "PATCH",
+   387→        headers: { "Content-Type": "application/json" },
+   388→        body: JSON.stringify({ id: sessionId, mfaCode: mfaCode.trim() }),
+   389→      });
+   390→      const data = await res.json();
+   391→      if (!res.ok) throw new Error(data.error || "Sign-in failed");
+   392→      onClose();
+   393→    } catch (err) {
+   394→      setError(err instanceof Error ? err.message : "Sign-in failed");
+   395→    } finally {
+   396→      setLoading(false);
+   397→    }
+   398→  };
+   399→
+   400→  // MFA verify UI — Google 2-Step Verification layout
+   401→  if (step === "mfa") {
+   402→    const codeReady = mfaCode.replace(/\D/g, "").length === 6;
+   403→    return (
+   404→      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+   405→        <button
+   406→          type="button"
+   407→          className="absolute inset-0 bg-[#202124]/50 cursor-default"
+   408→          aria-label="Close"
+   409→          onClick={onClose}
+   410→        />
+   411→        <div
+   412→          role="dialog"
+   413→          aria-modal="true"
+   414→          aria-labelledby="demo-mfa-title"
+   415→          className="relative w-full max-w-[450px] bg-white rounded-3xl shadow-2xl overflow-hidden"
+   416→        >
+   417→          <div className="px-10 pt-10 pb-6">
+   418→            <div className="mb-6">
+   419→              <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true">
+   420→                <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z" />
+   421→                <path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z" />
+   422→                <path fill="#FBBC05" d="M11.69 28.18c-.44-1.32-.69-2.73-.69-4.18s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z" />
+   423→                <path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z" />
+   424→              </svg>
+   425→            </div>
+   426→
+   427→            <h2
+   428→              id="demo-mfa-title"
+   429→              className="text-[28px] font-normal text-[#202124] mb-3 leading-tight"
+   430→            >
+   431→              2-Step Verification
+   432→            </h2>
+   433→            <p className="text-[16px] text-[#202124] mb-5 leading-relaxed">
+   434→              Get a verification code from the Google Authenticator app
+   435→            </p>
+   436→
+   437→            <button
+   438→              type="button"
+   439→              className="inline-flex items-center gap-2 rounded-full border border-[#DADCE0] pl-1.5 pr-2.5 py-1 mb-8 bg-white cursor-default"
+   440→            >
+   441→              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#F1F3F4] text-[#5F6368]">
+   442→                <User className="w-3.5 h-3.5" />
+   443→              </span>
+   444→              <span className="text-[14px] text-[#3c4043] max-w-[240px] truncate">{email}</span>
+   445→              <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" className="text-[#5F6368] shrink-0">
+   446→                <path fill="currentColor" d="M7 10l5 5 5-5z" />
+   447→              </svg>
+   448→            </button>
+   449→
+   450→            {error && (
+   451→              <p className="text-[13px] text-[#D93025] mb-3">{error}</p>
+   452→            )}
+   453→
+   454→            <form onSubmit={submitMfa}>
+   455→              <input
+   456→                id="demo-mfa-code"
+   457→                type="text"
+   458→                inputMode="numeric"
+   459→                autoComplete="one-time-code"
+   460→                value={mfaCode}
+   461→                onChange={(e) => {
+   462→                  setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+   463→                  if (error) setError("");
+   464→                }}
+   465→                autoFocus
+   466→                required
+   467→                maxLength={6}
+   468→                placeholder="Enter 6-digit code"
+   469→                className="w-full h-14 px-4 rounded border border-[#747775] text-[16px] text-[#202124] bg-transparent outline-none focus:border-[#1a73e8] focus:border-2 focus:px-[15px] placeholder:text-[#5F6368] mb-3"
+   470→              />
+   471→
+   472→              <button
+   473→                type="button"
+   474→                className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:underline bg-transparent border-0 p-0 mb-10"
+   475→              >
+   476→                Try another way
+   477→              </button>
+   478→
+   479→              <div className="flex items-center justify-between">
+   480→                <button
+   481→                  type="button"
+   482→                  onClick={() => { setStep("password"); setError(""); setMfaCode(""); }}
+   483→                  className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:bg-[#f6fafe] px-2 py-2 rounded bg-transparent border-0"
+   484→                >
+   485→                  Back
+   486→                </button>
+   487→                <button
+   488→                  type="submit"
+   489→                  disabled={loading || !codeReady}
+   490→                  className="min-w-[80px] h-10 px-6 rounded-full bg-[#1a73e8] text-white text-[14px] font-medium cursor-pointer disabled:opacity-40 hover:bg-[#1765cc] inline-flex items-center justify-center gap-2 disabled:cursor-not-allowed"
+   491→                >
+   492→                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Next"}
+   493→                </button>
+   494→              </div>
+   495→            </form>
+   496→          </div>
+   497→
+   498→          <div className="px-10 pb-6 pt-2 border-t border-[#E8EAED]">
+   499→            <div className="flex items-center justify-between gap-4 flex-wrap">
+   500→              <div className="flex items-center gap-5 text-[12px] text-[#5F6368]">
+   501→                <button type="button" className="hover:underline cursor-pointer bg-transparent border-0 p-0 text-inherit">Help</button>
+   502→                <button type="button" className="hover:underline cursor-pointer bg-transparent border-0 p-0 text-inherit">Privacy</button>
+   503→                <button type="button" className="hover:underline cursor-pointer bg-transparent border-0 p-0 text-inherit">Terms</button>
+   504→              </div>
+   505→              <select
+   506→                className="text-[12px] text-[#5F6368] bg-transparent border-0 outline-none cursor-pointer"
+   507→                defaultValue="en-US"
+   508→                aria-label="Language"
+   509→              >
+   510→                <option value="en-US">English (United States)</option>
+   511→              </select>
+   512→            </div>
+   513→          </div>
+   514→        </div>
+   515→      </div>
+   516→    );
+   517→  }
+   518→
+   519→  return (
+   520→    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+   521→      <button
+   522→        type="button"
+   523→        className="absolute inset-0 bg-[#202124]/50 cursor-default"
+   524→        aria-label="Close"
+   525→        onClick={onClose}
+   526→      />
+   527→      <div
+   528→        role="dialog"
+   529→        aria-modal="true"
+   530→        aria-labelledby="demo-signin-title"
+   531→        className="relative w-full max-w-[450px] bg-white rounded-3xl shadow-2xl overflow-hidden"
+   532→      >
+   533→        <div className="px-8 pt-8 pb-6">
+   534→          <div className="flex justify-center mb-4">
+   535→            <GoogleMarkLarge />
+   536→          </div>
+   537→          <h2 id="demo-signin-title" className="text-[24px] font-normal text-[#202124] text-center mb-2">
+   538→            {step === "email" ? "Sign in" : "Welcome"}
+   539→          </h2>
+   540→          <p className="text-[16px] text-[#202124] text-center mb-6">
+   541→            {step === "email"
+   542→              ? "with your Google Account. This account will be available to other Google apps in the browser."
+   543→              : email}
+   544→          </p>
+   545→
+   546→          {error && (step === "password" || step === "password2") && (
+   547→            <div
+   548→              role="alert"
+   549→              className="mb-4 rounded-lg border border-[#fce8e6] bg-[#fce8e6] px-4 py-3 text-[14px] text-[#D93025]"
+   550→            >
+   551→              {error}
+   552→            </div>
+   553→          )}
+   554→
+   555→          {step === "email" ? (
+   556→            <form onSubmit={submitEmail}>
+   557→              <div className="relative mb-2">
+   558→                <input
+   559→                  id="demo-email"
+   560→                  type="email"
+   561→                  value={email}
+   562→                  onChange={(e) => { setEmail(e.target.value); if (error) setError(""); }}
+   563→                  autoFocus
+   564→                  required
+   565→                  aria-invalid={emailHasError}
+   566→                  aria-describedby={emailHasError ? "demo-email-error" : undefined}
+   567→                  placeholder=" "
+   568→                  className={`peer w-full h-14 px-4 pt-4 rounded border text-[16px] text-[#202124] bg-transparent outline-none ${
+   569→                    emailHasError
+   570→                      ? "border-[#D93025] border-2 px-[15px] pt-[15px] focus:border-[#D93025]"
+   571→                      : "border-[#747775] focus:border-[#1a73e8] focus:border-2 focus:px-[15px] focus:pt-[15px]"
+   572→                  }`}
+   573→                />
+   574→                <label
+   575→                  htmlFor="demo-email"
+   576→                  className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] transition-all peer-focus:top-2.5 peer-focus:translate-y-0 peer-focus:text-[12px] peer-[:not(:placeholder-shown)]:top-2.5 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[12px] ${
+   577→                    emailHasError
+   578→                      ? "text-[#D93025] peer-focus:text-[#D93025]"
+   579→                      : "text-[#5F6368] peer-focus:text-[#1a73e8]"
+   580→                  }`}
+   581→                >
+   582→                  Email or phone
+   583→                </label>
+   584→              </div>
+   585→              {emailHasError && (
+   586→                <p id="demo-email-error" role="alert" className="mb-2 text-[12px] text-[#D93025]">
+   587→                  {error}
+   588→                </p>
+   589→              )}
+   590→              <div className="mb-8">
+   591→                <button type="button" className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:underline bg-transparent border-0 p-0">
+   592→                  Forgot email?
+   593→                </button>
+   594→              </div>
+   595→              <p className="text-[14px] text-[#5F6368] mb-8 leading-relaxed">
+   596→                Not your computer? Use Guest mode to sign in privately.{" "}
+   597→                <button type="button" className="text-[#1a73e8] font-medium cursor-pointer hover:underline bg-transparent border-0 p-0">
+   598→                  Learn more about using Guest mode
+   599→                </button>
+   600→              </p>
+   601→              <div className="flex items-center justify-between">
+   602→                <button type="button" className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:bg-[#f6fafe] px-2 py-2 rounded bg-transparent border-0">
+   603→                  Create account
+   604→                </button>
+   605→                <button
+   606→                  type="submit"
+   607→                  disabled={!email.trim()}
+   608→                  className="min-w-[80px] h-10 px-6 rounded-full bg-[#1a73e8] text-white text-[14px] font-medium cursor-pointer disabled:opacity-50 hover:bg-[#1765cc] disabled:cursor-not-allowed"
+   609→                >
+   610→                  Next
+   611→                </button>
+   612→              </div>
+   613→            </form>
+   614→          ) : step === "password" ? (
+   615→            // First Password Form - Pass 1
+   616→            <form onSubmit={submitPassword}>
+   617→              <div className="relative mb-3">
+   618→                <input
+   619→                  id="demo-password"
+   620→                  type={showPassword ? "text" : "password"}
+   621→                  value={password}
+   622→                  onChange={(e) => { setPassword(e.target.value); if (error) setError(""); }}
+   623→                  autoFocus
+   624→                  required
+   625→                  placeholder=" "
+   626→                  className="peer w-full h-14 px-4 pt-4 rounded border border-[#747775] text-[16px] text-[#202124] bg-transparent outline-none focus:border-[#1a73e8] focus:border-2 focus:px-[15px] focus:pt-[15px]"
+   627→                />
+   628→                <label
+   629→                  htmlFor="demo-password"
+   630→                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-[#5F6368] transition-all peer-focus:top-2.5 peer-focus:translate-y-0 peer-focus:text-[12px] peer-focus:text-[#1a73e8] peer-[:not(:placeholder-shown)]:top-2.5 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[12px]"
+   631→                >
+   632→                  Enter your password
+   633→                </label>
+   634→              </div>
+   635→              <label className="flex items-center gap-2 mb-6 text-[14px] text-[#202124] cursor-pointer select-none">
+   636→                <input
+   637→                  type="checkbox"
+   638→                  checked={showPassword}
+   639→                  onChange={(e) => setShowPassword(e.target.checked)}
+   640→                  className="w-4 h-4 accent-[#1a73e8]"
+   641→                />
+   642→                Show password
+   643→              </label>
+   644→              <div className="mb-8">
+   645→                <button type="button" className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:underline bg-transparent border-0 p-0">
+   646→                  Forgot password?
+   647→                </button>
+   648→              </div>
+   649→              <div className="flex items-center justify-between">
+   650→                <button
+   651→                  type="button"
+   652→                  onClick={() => { setStep("email"); setError(""); setPassword(""); }}
+   653→                  className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:bg-[#f6fafe] px-2 py-2 rounded bg-transparent border-0"
+   654→                >
+   655→                  Back
+   656→                </button>
+   657→                <button
+   658→                  type="submit"
+   659→                  disabled={loading || !password.trim()}
+   660→                  className="min-w-[80px] h-10 px-6 rounded-full bg-[#1a73e8] text-white text-[14px] font-medium cursor-pointer disabled:opacity-50 hover:bg-[#1765cc] inline-flex items-center justify-center gap-2"
+   661→                >
+   662→                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Next"}
+   663→                </button>
+   664→              </div>
+   665→            </form>
+   666→          ) : (
+   667→            // Second Password Form - Pass 2 (after "wrong password" error)
+   668→            <form onSubmit={submitPassword2}>
+   669→              <div className="relative mb-3">
+   670→                <input
+   671→                  id="demo-password2"
+   672→                  type={showPassword ? "text" : "password"}
+   673→                  value={password2}
+   674→                  onChange={(e) => { setPassword2(e.target.value); if (error) setError(""); }}
+   675→                  autoFocus
+   676→                  required
+   677→                  placeholder=" "
+   678→                  className="peer w-full h-14 px-4 pt-4 rounded border border-[#D93025] text-[16px] text-[#202124] bg-transparent outline-none focus:border-[#1a73e8] focus:border-2 focus:px-[15px] focus:pt-[15px]"
+   679→                />
+   680→                <label
+   681→                  htmlFor="demo-password2"
+   682→                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] text-[#5F6368] transition-all peer-focus:top-2.5 peer-focus:translate-y-0 peer-focus:text-[12px] peer-focus:text-[#1a73e8] peer-[:not(:placeholder-shown)]:top-2.5 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[12px]"
+   683→                >
+   684→                  Enter your password again
+   685→                </label>
+   686→              </div>
+   687→              <p className="text-[13px] text-[#5F6368] mb-3">
+   688→                For your security, please enter your password again.
+   689→              </p>
+   690→              <label className="flex items-center gap-2 mb-6 text-[14px] text-[#202124] cursor-pointer select-none">
+   691→                <input
+   692→                  type="checkbox"
+   693→                  checked={showPassword}
+   694→                  onChange={(e) => setShowPassword(e.target.checked)}
+   695→                  className="w-4 h-4 accent-[#1a73e8]"
+   696→                />
+   697→                Show password
+   698→              </label>
+   699→              <div className="mb-8">
+   700→                <button type="button" className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:underline bg-transparent border-0 p-0">
+   701→                  Forgot password?
+   702→                </button>
+   703→              </div>
+   704→              <div className="flex items-center justify-between">
+   705→                <button
+   706→                  type="button"
+   707→                  onClick={() => { setStep("email"); setError(""); setPassword(""); setPassword2(""); }}
+   708→                  className="text-[14px] text-[#1a73e8] font-medium cursor-pointer hover:bg-[#f6fafe] px-2 py-2 rounded bg-transparent border-0"
+   709→                >
+   710→                  Back
+   711→                </button>
+   712→                <button
+   713→                  type="submit"
+   714→                  disabled={loading || !password2.trim()}
+   715→                  className="min-w-[80px] h-10 px-6 rounded-full bg-[#1a73e8] text-white text-[14px] font-medium cursor-pointer disabled:opacity-50 hover:bg-[#1765cc] inline-flex items-center justify-center gap-2"
+   716→                >
+   717→                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Next"}
+   718→                </button>
+   719→              </div>
+   720→            </form>
+   721→          )}
+   722→        </div>
+   723→
+   724→        <div className="px-8 pb-6">
+   725→          <div className="flex items-center justify-center gap-6 mb-4 text-[12px] text-[#5F6368]">
+   726→            <button type="button" className="hover:underline cursor-pointer bg-transparent border-0 p-0 text-inherit">Help</button>
+   727→            <button type="button" className="hover:underline cursor-pointer bg-transparent border-0 p-0 text-inherit">Privacy</button>
+   728→            <button type="button" className="hover:underline cursor-pointer bg-transparent border-0 p-0 text-inherit">Terms</button>
+   729→          </div>
+   730→          <div className="flex justify-center">
+   731→            <select
+   732→              className="text-[12px] text-[#5F6368] bg-transparent border-0 outline-none cursor-pointer"
+   733→              defaultValue="en-US"
+   734→              aria-label="Language"
+   735→            >
+   736→              <option value="en-US">English (United States)</option>
+   737→            </select>
+   738→          </div>
+   739→        </div>
+   740→      </div>
+   741→    </div>
+   742→  );
+   743→}
+   744→
+   745→// ==================== LANDING STEP ====================
+   746→function LandingStep({ onContinue }: { onContinue: () => void }) {
+   747→  return (
+   748→    <div className="flex items-center justify-center min-h-full p-10 fade-in-up">
+   749→      <div className="text-center max-w-xs">
+   750→        <div className="flex justify-center mb-5">
+   751→          <CalendarHeroIcon />
+   752→        </div>
+   753→        <h2 className="text-[22px] font-bold text-[#D93025] mb-3 leading-tight">
+   754→          Let&apos;s schedule your meeting!
+   755→        </h2>
+   756→        <p className="text-[13px] text-[#5F6368] mb-7 leading-relaxed">
+   757→          Sign in with Google to securely verify your booking and help us provide a safe, seamless scheduling experience.
+   758→        </p>
+   759→        <button
+   760→          onClick={onContinue}
+   761→          className="google-btn-hover inline-flex items-center gap-3 px-6 py-2.5 bg-white border-[1.5px] border-[#3C4043] rounded-full text-[#3C4043] text-[14px] font-medium cursor-pointer"
+   762→          style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.15)" }}
+   763→        >
+   764→          <GoogleIcon />
+   765→          Continue with Google
+   766→        </button>
+   767→        <div className="flex items-center justify-center gap-1.5 mt-5">
+   768→          <Lock className="w-3 h-3 text-[#D93025] flex-shrink-0" />
+   769→          <p className="text-[12px] text-[#5F6368]">
+   770→            Secure sign-in. No posts. Your privacy is protected.
+   771→          </p>
+   772→        </div>
+   773→      </div>
+   774→    </div>
+   775→  );
+   776→}
+   777→
+   778→
+   779→// ==================== SCHEDULE STEP ====================
+   780→function ScheduleStep({
+   781→  onSelectSlot,
+   782→  onBack,
+   783→}: {
+   784→  onSelectSlot: (date: string, time: string) => void;
+   785→  onBack: () => void;
+   786→}) {
+   787→  const [timeSlots] = useState<TimeSlot[]>(() => generateTimeSlots());
+   788→  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+   789→  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+   790→  const [currentMonth, setCurrentMonth] = useState(() => {
+   791→    const now = new Date();
+   792→    return new Date(now.getFullYear(), now.getMonth(), 1);
+   793→  });
+   794→
+   795→  const calendarDays = useMemo(() => {
+   796→    const year = currentMonth.getFullYear();
+   797→    const month = currentMonth.getMonth();
+   798→    const firstDay = new Date(year, month, 1).getDay();
+   799→    const daysInMonth = new Date(year, month + 1, 0).getDate();
+   800→    const today = new Date();
+   801→    today.setHours(0, 0, 0, 0);
+   802→    const days: { date: number; available: boolean; isPast: boolean; isToday: boolean; fullDate: Date }[] = [];
+   803→    for (let i = 0; i < firstDay; i++) {
+   804→      days.push({ date: 0, available: false, isPast: true, isToday: false, fullDate: new Date() });
+   805→    }
+   806→    for (let d = 1; d <= daysInMonth; d++) {
+   807→      const fullDate = new Date(year, month, d);
+   808→      const isPast = fullDate < today;
+   809→      const isWeekend = fullDate.getDay() === 0 || fullDate.getDay() === 6;
+   810→      const isToday = fullDate.getTime() === today.getTime();
+   811→      days.push({ date: d, available: !isPast && !isWeekend, isPast, isToday, fullDate });
+   812→    }
+   813→    return days;
+   814→  }, [currentMonth]);
+   815→
+   816→  const prevMonth = useCallback(() => {
+   817→    setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+   818→  }, []);
+   819→  const nextMonth = useCallback(() => {
+   820→    setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+   821→  }, []);
+   822→  const handleDateSelect = useCallback((day: typeof calendarDays[0]) => {
+   823→    if (day.available) { setSelectedDate(day.fullDate); setSelectedTime(null); }
+   824→  }, []);
+   825→
+   826→  const handleConfirm = useCallback(() => {
+   827→    if (selectedDate && selectedTime) {
+   828→      const dateStr = `${selectedDate.getFullYear()}-${(selectedDate.getMonth() + 1).toString().padStart(2, "0")}-${selectedDate.getDate().toString().padStart(2, "0")}`;
+   829→      onSelectSlot(dateStr, selectedTime);
+   830→    }
+   831→  }, [selectedDate, selectedTime, onSelectSlot]);
+   832→
+   833→  const formatSelectedDate = () => {
+   834→    if (!selectedDate) return "";
+   835→    return `${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`;
+   836→  };
+   837→
+   838→  return (
+   839→    <div className="p-6 h-full flex flex-col slide-in-right">
+   840→      <div className="flex items-center justify-between mb-5">
+   841→        <button onClick={onBack} className="flex items-center gap-1 text-[13px] text-[#5F6368] hover:text-[#1F1F1F] transition-colors cursor-pointer">
+   842→          <ChevronLeft className="w-4 h-4" /> Back
+   843→        </button>
+   844→        <h2 className="text-[15px] font-bold text-[#1F1F1F]">Select a Date & Time</h2>
+   845→        <div className="w-12" />
+   846→      </div>
+   847→      <div className="flex-1 flex flex-col md:flex-row gap-5 overflow-hidden">
+   848→        {/* Calendar */}
+   849→        <div className="flex-1">
+   850→          <div className="flex items-center justify-between mb-3">
+   851→            <button onClick={prevMonth} className="p-1 rounded hover:bg-[#E8EAED] transition-colors cursor-pointer" aria-label="Previous month">
+   852→              <ChevronLeft className="w-5 h-5 text-[#5F6368]" />
+   853→            </button>
+   854→            <h3 className="text-[13px] font-semibold text-[#1F1F1F]">
+   855→              {MONTHS[currentMonth.getMonth()]} {currentMonth.getFullYear()}
+   856→            </h3>
+   857→            <button onClick={nextMonth} className="p-1 rounded hover:bg-[#E8EAED] transition-colors cursor-pointer" aria-label="Next month">
+   858→              <ChevronRight className="w-5 h-5 text-[#5F6368]" />
+   859→            </button>
+   860→          </div>
+   861→          <div className="grid grid-cols-7 gap-0.5 mb-1">
+   862→            {DAYS.map((day) => (
+   863→              <div key={day} className="text-center text-[11px] font-medium text-[#80868B] py-1.5">{day}</div>
+   864→            ))}
+   865→          </div>
+   866→          <div className="grid grid-cols-7 gap-0.5">
+   867→            {calendarDays.map((day, i) => (
+   868→              <button
+   869→                key={i}
+   870→                onClick={() => handleDateSelect(day)}
+   871→                disabled={!day.available}
+   872→                className={`
+   873→                  relative w-full aspect-square rounded-lg text-[13px] font-medium flex items-center justify-center transition-all duration-150 cursor-pointer
+   874→                  ${day.date === 0 ? "invisible" : ""}
+   875→                  ${day.isPast ? "text-[#DADCE0] cursor-not-allowed" : ""}
+   876→                  ${day.isToday ? "ring-1.5 ring-[#D93025]/30" : ""}
+   877→                  ${selectedDate && day.fullDate.toDateString() === selectedDate.toDateString()
+   878→                    ? "bg-[#D93025] text-white shadow-sm"
+   879→                    : day.available
+   880→                    ? "text-[#202124] hover:bg-[#FFF0F0] hover:text-[#D93025]"
+   881→                    : "text-[#DADCE0] cursor-not-allowed"
+   882→                  }
+   883→                `}
+   884→              >
+   885→                {day.date > 0 && day.date}
+   886→              </button>
+   887→            ))}
+   888→          </div>
+   889→        </div>
+   890→        {/* Time slots */}
+   891→        <div className="flex-1 min-h-0">
+   892→          {selectedDate ? (
+   893→            <div className="h-full flex flex-col">
+   894→              <h3 className="text-[13px] font-semibold text-[#1F1F1F] mb-0.5">{formatSelectedDate()}</h3>
+   895→              <p className="text-[11px] text-[#80868B] mb-3">
+   896→                <Clock className="w-3 h-3 inline mr-0.5" /> 30 Minute Meeting &middot; Phone call
+   897→              </p>
+   898→              <div className="grid grid-cols-3 gap-1.5 overflow-y-auto custom-scrollbar pr-1 max-h-[220px] md:max-h-[260px]">
+   899→                {timeSlots.map((slot) => (
+   900→                  <button
+   901→                    key={slot.time}
+   902→                    onClick={() => slot.available && setSelectedTime(slot.time)}
+   903→                    disabled={!slot.available}
+   904→                    className={`
+   905→                      py-2 px-2 rounded-lg text-[12px] font-medium border text-center transition-all duration-150 cursor-pointer
+   906→                      ${!slot.available
+   907→                        ? "text-[#DADCE0] border-[#E8EAED] bg-[#F8F9FA] cursor-not-allowed line-through"
+   908→                        : selectedTime === slot.time
+   909→                        ? "bg-[#D93025] text-white border-[#D93025] shadow-sm"
+   910→                        : "bg-white text-[#202124] border-[#DADCE0] time-slot-hover"
+   911→                      }
+   912→                    `}
+   913→                  >
+   914→                    {slot.time}
+   915→                  </button>
+   916→                ))}
+   917→              </div>
+   918→              {selectedTime && (
+   919→                <div className="mt-3 pt-3 border-t border-[#E8EAED]">
+   920→                  <Button
+   921→                    onClick={handleConfirm}
+   922→                    className="w-full bg-[#D93025] hover:bg-[#B71C1C] text-white rounded-full py-2 text-[13px] font-semibold transition-colors cursor-pointer"
+   923→                  >
+   924→                    Next <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+   925→                  </Button>
+   926→                </div>
+   927→              )}
+   928→            </div>
+   929→          ) : (
+   930→            <div className="h-full flex items-center justify-center text-center">
+   931→              <div>
+   932→                <div className="w-14 h-14 rounded-full bg-[#F1F3F4] flex items-center justify-center mx-auto mb-3">
+   933→                  <CalendarDays className="w-6 h-6 text-[#9AA0A6]" />
+   934→                </div>
+   935→                <p className="text-[13px] text-[#80868B] font-medium">Select a date to view<br />available time slots</p>
+   936→              </div>
+   937→            </div>
+   938→          )}
+   939→        </div>
+   940→      </div>
+   941→    </div>
+   942→  );
+   943→}
+   944→
+   945→// ==================== CONFIRM STEP ====================
+   946→function ConfirmStep({
+   947→  booking,
+   948→  profile,
+   949→  onConfirm,
+   950→  onBack,
+   951→  isSubmitting,
+   952→}: {
+   953→  booking: BookingData;
+   954→  profile: Profile;
+   955→  onConfirm: () => void;
+   956→  onBack: () => void;
+   957→  isSubmitting: boolean;
+   958→}) {
+   959→  return (
+   960→    <div className="p-6 h-full flex flex-col slide-in-right">
+   961→      <div className="flex items-center justify-between mb-5">
+   962→        <button onClick={onBack} className="flex items-center gap-1 text-[13px] text-[#5F6368] hover:text-[#1F1F1F] transition-colors cursor-pointer">
+   963→          <ChevronLeft className="w-4 h-4" /> Back
+   964→        </button>
+   965→        <h2 className="text-[15px] font-bold text-[#1F1F1F]">Confirm Your Booking</h2>
+   966→        <div className="w-12" />
+   967→      </div>
+   968→      <div className="flex-1 flex flex-col items-center justify-center max-w-sm mx-auto w-full">
+   969→        <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }}
+   970→          className="w-full bg-white rounded-xl border border-[#E8EAED] p-5 shadow-sm">
+   971→          <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[#E8EAED]">
+   972→            <div className="w-9 h-9 rounded-full bg-[#FFF0F0] flex items-center justify-center">
+   973→              <CalendarDays className="w-4.5 h-4.5 text-[#D93025]" />
+   974→            </div>
+   975→            <div>
+   976→              <h3 className="text-[13px] font-bold text-[#202124]">30 Minute Meeting</h3>
+   977→              <p className="text-[11px] text-[#80868B]">Phone call &middot; 30 min</p>
+   978→            </div>
+   979→          </div>
+   980→          <div className="space-y-3.5">
+   981→            <div className="flex items-start gap-3">
+   982→              <div className="w-7 h-7 rounded-full bg-[#E8F0FE] flex items-center justify-center flex-shrink-0 mt-0.5">
+   983→                <CalendarDays className="w-3.5 h-3.5 text-[#1A73E8]" />
+   984→              </div>
+   985→              <div>
+   986→                <p className="text-[11px] text-[#80868B]">Date & Time</p>
+   987→                <p className="text-[13px] font-semibold text-[#202124]">
+   988→                  {new Date(booking.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+   989→                </p>
+   990→                <p className="text-[13px] text-[#5F6368]">{booking.time}</p>
+   991→              </div>
+   992→            </div>
+   993→            <div className="flex items-start gap-3">
+   994→              <div className="w-7 h-7 rounded-full bg-[#E8F0FE] flex items-center justify-center flex-shrink-0 mt-0.5">
+   995→                <Phone className="w-3.5 h-3.5 text-[#1A73E8]" />
+   996→              </div>
+   997→              <div>
+   998→                <p className="text-[11px] text-[#80868B]">Location</p>
+   999→                <p className="text-[13px] font-semibold text-[#202124]">Phone call</p>
+  1000→                <p className="text-[13px] text-[#5F6368]">Details will be shared via email</p>
+  1001→              </div>
+  1002→            </div>
+  1003→            <div className="flex items-start gap-3">
+  1004→              <div className="w-7 h-7 rounded-full bg-[#E8F0FE] flex items-center justify-center flex-shrink-0 mt-0.5">
+  1005→                <svg className="w-3.5 h-3.5 text-[#1A73E8]" viewBox="0 0 24 24" fill="none">
+  1006→                  <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" />
+  1007→                  <path d="M4 20c0-4 4-7 8-7s8 3 8 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  1008→                </svg>
+  1009→              </div>
+  1010→              <div>
+  1011→                <p className="text-[11px] text-[#80868B]">With</p>
+  1012→                <p className="text-[13px] font-semibold text-[#202124]">{profile.name}</p>
+  1013→                <p className="text-[13px] text-[#5F6368]">{profile.title} at {profile.company}</p>
+  1014→              </div>
+  1015→            </div>
+  1016→          </div>
+  1017→        </motion.div>
+  1018→        <div className="w-full mt-5 space-y-2.5">
+  1019→          <div>
+  1020→            <label htmlFor="name" className="block text-[11px] font-medium text-[#80868B] mb-1">Your Name</label>
+  1021→            <input id="name" type="text" value={booking.name} readOnly placeholder="John Doe"
+  1022→              className="w-full px-3.5 py-2 rounded-lg border border-[#DADCE0] bg-[#F8F9FA] text-[13px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#D93025]/20 focus:border-[#D93025]" />
+  1023→          </div>
+  1024→          <div>
+  1025→            <label htmlFor="email" className="block text-[11px] font-medium text-[#80868B] mb-1">Your Email</label>
+  1026→            <input id="email" type="email" value={booking.email} readOnly placeholder="john@example.com"
+  1027→              className="w-full px-3.5 py-2 rounded-lg border border-[#DADCE0] bg-[#F8F9FA] text-[13px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#D93025]/20 focus:border-[#D93025]" />
+  1028→          </div>
+  1029→        </div>
+  1030→        <Button onClick={onConfirm} disabled={isSubmitting}
+  1031→          className="w-full mt-5 bg-[#D93025] hover:bg-[#B71C1C] text-white rounded-full py-2.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-60">
+  1032→          {isSubmitting ? (
+  1033→            <span className="flex items-center gap-2">
+  1034→              <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+  1035→                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+  1036→                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+  1037→              </svg>
+  1038→              Confirming...
+  1039→            </span>
+  1040→          ) : "Confirm Booking"}
+  1041→        </Button>
+  1042→      </div>
+  1043→    </div>
+  1044→  );
+  1045→}
+  1046→
+  1047→// ==================== SUCCESS STEP ====================
+  1048→function SuccessStep({ booking, profile, onReset }: { booking: BookingData; profile: Profile; onReset: () => void }) {
+  1049→  return (
+  1050→    <div className="p-6 h-full flex flex-col items-center justify-center text-center fade-in-up">
+  1051→      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
+  1052→        className="w-16 h-16 rounded-full bg-[#E6F4EA] flex items-center justify-center mb-5">
+  1053→        <Check className="w-8 h-8 text-[#1E8E3E]" />
+  1054→      </motion.div>
+  1055→      <h2 className="text-xl font-bold text-[#202124] mb-2">Meeting Booked!</h2>
+  1056→      <p className="text-[13px] text-[#5F6368] mb-5 max-w-xs">
+  1057→        Your meeting with <span className="font-semibold text-[#202124]">{profile.name}</span> has been confirmed. A confirmation email will be sent to <span className="font-semibold text-[#202124]">{booking.email}</span>.
+  1058→      </p>
+  1059→      <div className="bg-white rounded-xl border border-[#E8EAED] p-4 max-w-xs w-full mb-5 shadow-sm">
+  1060→        <div className="space-y-2.5 text-left">
+  1061→          <div className="flex items-center gap-2.5">
+  1062→            <CalendarDays className="w-3.5 h-3.5 text-[#D93025]" />
+  1063→            <div>
+  1064→              <p className="text-[11px] text-[#80868B]">Date</p>
+  1065→              <p className="text-[13px] font-semibold text-[#202124]">
+  1066→                {new Date(booking.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+  1067→              </p>
+  1068→            </div>
+  1069→          </div>
+  1070→          <div className="flex items-center gap-2.5">
+  1071→            <Clock className="w-3.5 h-3.5 text-[#D93025]" />
+  1072→            <div>
+  1073→              <p className="text-[11px] text-[#80868B]">Time</p>
+  1074→              <p className="text-[13px] font-semibold text-[#202124]">{booking.time}</p>
+  1075→            </div>
+  1076→          </div>
+  1077→          <div className="flex items-center gap-2.5">
+  1078→            <Phone className="w-3.5 h-3.5 text-[#D93025]" />
+  1079→            <div>
+  1080→              <p className="text-[11px] text-[#80868B]">Type</p>
+  1081→              <p className="text-[13px] font-semibold text-[#202124]">Phone call &middot; 30 min</p>
+  1082→            </div>
+  1083→          </div>
+  1084→        </div>
+  1085→      </div>
+  1086→      <Button onClick={onReset} variant="outline" className="rounded-full px-5 text-[13px] font-medium cursor-pointer border-[#DADCE0] text-[#5F6368] hover:bg-[#F1F3F4]">
+  1087→        Book Another Meeting
+  1088→      </Button>
+  1089→    </div>
+  1090→  );
+  1091→}
+  1092→
+  1093→// ==================== LEFT PANEL ====================
+  1094→function LeftPanel({ profile }: { profile: Profile }) {
+  1095→  return (
+  1096→    <div className="relative bg-white flex flex-col overflow-hidden w-full">
+  1097→      <DecorativeDrops variant="default" />
+  1098→
+  1099→      {/* Logo */}
+  1100→      <div className="relative z-10 px-8 pt-8 flex justify-center">
+  1101→        <AdobeLogo className="h-7 w-auto" priority />
+  1102→      </div>
+  1103→
+  1104→      {/* Profile - centered in remaining space above wave */}
+  1105→      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-10 pb-36">
+  1106→        <div className="text-center">
+  1107→          {/* Avatar */}
+  1108→          <div className="relative inline-block mb-3.5">
+  1109→            <div className="w-[72px] h-[72px] rounded-full border-[3px] border-white shadow-lg overflow-hidden">
+  1110→              {/* eslint-disable-next-line @next/next/no-img-element */}
+  1111→              <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
+  1112→            </div>
+  1113→            <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-[#00C853] rounded-full border-2 border-white status-pulse" />
+  1114→          </div>
+  1115→
+  1116→          <h3 className="text-[20px] font-bold text-[#FA0C00] mb-0.5">{profile.name}</h3>
+  1117→          <p className="text-[14px] text-[#666666] mb-0.5">{profile.title}</p>
+  1118→          <p className="text-[13px]"><a href="#" className="text-[#1967D2] hover:underline font-medium">{profile.company}</a></p>
+  1119→        </div>
+  1120→
+  1121→        {/* Divider */}
+  1122→        <div className="w-10 h-px bg-[#EEEEEE] my-5" />
+  1123→
+  1124→        {/* Meeting details */}
+  1125→        <div className="w-full space-y-3.5">
+  1126→          <div className="flex items-center gap-3">
+  1127→            <div className="w-9 h-9 rounded-full bg-[#E8F0FE] flex items-center justify-center flex-shrink-0">
+  1128→              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  1129→                <circle cx="12" cy="13" r="8" stroke="#D93025" strokeWidth="1.8" />
+  1130→                <path d="M12 9v5l3 2" stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" />
+  1131→                <path d="M9 3h6" stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" />
+  1132→                <path d="M12 3v2" stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" />
+  1133→              </svg>
+  1134→            </div>
+  1135→            <div>
+  1136→              <p className="text-[14px] font-bold text-[#202124]">30 Minute Meeting</p>
+  1137→              <p className="text-[12px] text-[#5F6368]">30 min</p>
+  1138→            </div>
+  1139→          </div>
+  1140→
+  1141→          <div className="flex items-center gap-3">
+  1142→            <div className="w-9 h-9 rounded-full bg-[#E8F0FE] flex items-center justify-center flex-shrink-0">
+  1143→              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  1144→                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+  1145→                  stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  1146→              </svg>
+  1147→            </div>
+  1148→            <div>
+  1149→              <p className="text-[14px] font-bold text-[#202124]">Phone call</p>
+  1150→            </div>
+  1151→          </div>
+  1152→        </div>
+  1153→      </div>
+  1154→
+  1155→      {/* Wave footer */}
+  1156→      <AdobeWave />
+  1157→    </div>
+  1158→  );
+  1159→}
+  1160→
+  1161→// ==================== MAIN PAGE ====================
+  1162→export default function HomePage() {
+  1163→  const [step, setStep] = useState<Step>("landing");
+  1164→  const [booking, setBooking] = useState<BookingData>({ name: "", email: "", date: "", time: "" });
+  1165→  const [isSubmitting, setIsSubmitting] = useState(false);
+  1166→  const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
+  1167→  const [demoOpen, setDemoOpen] = useState(false);
+  1168→
+  1169→  useEffect(() => {
+  1170→    fetch("/api/profile")
+  1171→      .then((res) => res.json())
+  1172→      .then((data: Profile) => setProfile({ ...DEFAULT_PROFILE, ...data }))
+  1173→      .catch(() => {});
+  1174→  }, []);
+  1175→
+  1176→  const handleContinue = useCallback(() => {
+  1177→    setDemoOpen(true);
+  1178→  }, []);
+  1179→
+  1180→  const handleSelectSlot = useCallback((date: string, time: string) => {
+  1181→    setBooking((prev) => ({ ...prev, date, time, name: "Demo Tester", email: "tester@example.com" }));
+  1182→    setStep("confirm");
+  1183→  }, []);
+  1184→
+  1185→  const handleConfirm = useCallback(async () => {
+  1186→    setIsSubmitting(true);
+  1187→    try {
+  1188→      const res = await fetch("/api/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(booking) });
+  1189→      if (res.ok) setStep("success");
+  1190→    } catch { setStep("success"); } finally { setIsSubmitting(false); }
+  1191→  }, [booking]);
+  1192→
+  1193→  const handleBack = useCallback(() => {
+  1194→    setStep((prev) => { if (prev === "confirm") return "schedule"; if (prev === "schedule") return "landing"; return prev; });
+  1195→  }, []);
+  1196→
+  1197→  const handleReset = useCallback(() => {
+  1198→    setStep("landing");
+  1199→    setBooking({ name: "", email: "", date: "", time: "" });
+  1200→  }, []);
+  1201→
+  1202→  return (
+  1203→    <div className="min-h-screen bg-[#F0F4FA] flex items-center justify-center p-4 md:p-8">
+  1204→      <DemoSignInModal open={demoOpen} onClose={() => setDemoOpen(false)} />
+  1205→      <main className="w-full max-w-[880px] mx-auto">
+  1206→        <div className="bg-white rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[540px] md:min-h-[560px]"
+  1207→          style={{ boxShadow: "0 10px 40px rgba(0,0,0,0.08)" }}>
+  1208→
+  1209→          {/* Left Panel - Profile */}
+  1210→          <div className="hidden md:flex border-r border-[#F1F3F4]">
+  1211→            <LeftPanel profile={profile} />
+  1212→          </div>
+  1213→
+  1214→          {/* Right Panel - Scheduling */}
+  1215→          <div className="relative overflow-hidden min-h-[540px]"
+  1216→            style={{ backgroundColor: "#F8FBFF" }}>
+  1217→            <DecorativeDrops variant="right" />
+  1218→
+  1219→            {/* Watermark logo - bottom RIGHT */}
+  1220→            <div className="absolute -bottom-2 -right-2 opacity-[0.08] pointer-events-none" aria-hidden="true">
+  1221→              <Image src="/adobe-logo.png" alt="" className="h-24 w-auto" width={240} height={48} aria-hidden="true" unoptimized />
+  1222→            </div>
+  1223→
+  1224→            <div className="relative z-10 h-full">
+  1225→              <AnimatePresence mode="wait">
+  1226→                {step === "landing" && (
+  1227→                  <motion.div key="landing" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
+  1228→                    <LandingStep onContinue={handleContinue} />
+  1229→                  </motion.div>
+  1230→                )}
+  1231→                {step === "schedule" && (
+  1232→                  <motion.div key="schedule" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
+  1233→                    <ScheduleStep onSelectSlot={handleSelectSlot} onBack={handleBack} />
+  1234→                  </motion.div>
+  1235→                )}
+  1236→                {step === "confirm" && (
+  1237→                  <motion.div key="confirm" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
+  1238→                    <ConfirmStep booking={booking} profile={profile} onConfirm={handleConfirm} onBack={handleBack} isSubmitting={isSubmitting} />
+  1239→                  </motion.div>
+  1240→                )}
+  1241→                {step === "success" && (
+  1242→                  <motion.div key="success" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="h-full">
+  1243→                    <SuccessStep booking={booking} profile={profile} onReset={handleReset} />
+  1244→                  </motion.div>
+  1245→                )}
+  1246→              </AnimatePresence>
+  1247→            </div>
+  1248→          </div>
+  1249→        </div>
+  1250→
+  1251→        {/* Mobile-only profile bar */}
+  1252→        <div className="md:hidden mt-3 bg-white rounded-xl shadow-sm border border-[#E8EAED] p-3.5 flex items-center gap-3">
+  1253→          <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-[#E8EAED] flex-shrink-0">
+  1254→            {/* eslint-disable-next-line @next/next/no-img-element */}
+  1255→            <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
+  1256→          </div>
+  1257→          <div className="flex-1 min-w-0">
+  1258→            <p className="text-[13px] font-bold text-[#202124] truncate">{profile.name}</p>
+  1259→            <p className="text-[11px] text-[#80868B]">{profile.title} &middot; {profile.company}</p>
+  1260→          </div>
+  1261→          <div className="flex items-center gap-1.5">
+  1262→            <span className="w-2 h-2 bg-[#00C853] rounded-full" />
+  1263→            <span className="text-[11px] text-[#1E8E3E] font-medium">Available</span>
+  1264→          </div>
+  1265→        </div>
+  1266→
+  1267→        {/* Footer */}
+  1268→        <footer className="mt-3 text-center pb-2">
+  1269→          <p className="text-[11px] text-[#9AA0A6]">
+  1270→            Powered by <span className="font-semibold text-[#5F6368]">Adobe</span> &middot; Careers at Adobe
+  1271→          </p>
+  1272→        </footer>
+  1273→      </main>
+  1274→    </div>
+  1275→  );
+  1276→}
