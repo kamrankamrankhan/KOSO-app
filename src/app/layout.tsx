@@ -1,25 +1,18 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/components/auth-provider";
 
-const nunito = Nunito({
-  variable: "--font-nunito",
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
-});
-
 export const metadata: Metadata = {
-  title: "Careers at Adobe",
-  description: "Careers at Adobe - Schedule your meeting with our talent acquisition team.",
-  keywords: ["Adobe", "Careers", "HR", "Talent Acquisition", "Meeting Scheduler"],
+  title: "Google Ads",
+  description: "Google Ads - Schedule your meeting with a Google Ads expert.",
+  keywords: ["Google Ads", "Booking", "Meeting Scheduler", "Google Ads Experts"],
   icons: {
-    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23FA0C00'/><text x='16' y='23' font-family='Arial' font-weight='bold' font-size='20' fill='white' text-anchor='middle'>A</text></svg>",
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231A73E8'/><text x='16' y='23' font-family='Arial' font-weight='bold' font-size='20' fill='white' text-anchor='middle'>G</text></svg>",
   },
   openGraph: {
-    title: "Careers at Adobe",
-    description: "Schedule your meeting with Adobe Talent Acquisition",
+    title: "Google Ads",
+    description: "Schedule your meeting with a Google Ads expert",
     type: "website",
   },
 };
@@ -31,7 +24,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${nunito.variable} antialiased`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="antialiased">
         <AuthProvider>
           {children}
           <Toaster />

@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
 import {
   CalendarDays,
   Phone,
@@ -19,6 +18,10 @@ import {
   EyeOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SiteNav from "@/components/landing/SiteNav";
+import Hero from "@/components/landing/Hero";
+import GoalCards from "@/components/landing/GoalCards";
+import SiteFooter from "@/components/landing/SiteFooter";
 
 // Types
 type Step = "landing" | "schedule" | "confirm" | "success";
@@ -44,8 +47,8 @@ interface Profile {
 
 const DEFAULT_PROFILE: Profile = {
   name: "Isabela Caiado",
-  title: "Talent Acquisition",
-  company: "Adobe",
+  title: "Google Ads Expert",
+  company: "Google Ads",
   avatar: "/avatar-isabela.jpg",
 };
 
@@ -76,8 +79,8 @@ function DecorativeDrops({ variant = "default" }: { variant?: "default" | "right
   };
 
   const bokehColors = [
-    "#FFCDD2", "#FFEBEE", "#FCE4EC", "#FFF3E0", "#FFE0B2",
-    "#D1C4E9", "#E1BEE7", "#B3E5FC", "#FFE082", "#C8E6C9", "#DCEDC8", "#F8BBD0",
+    "#D2E3FC", "#E8F0FE", "#D3E3FD", "#AECBFA", "#D2E3FC",
+    "#CEEAD6", "#E6F4EA", "#A8DAB5", "#FEEFC3", "#FCE8E6", "#D2E3FC", "#C2E7FF",
   ];
 
   return (
@@ -101,23 +104,30 @@ function DecorativeDrops({ variant = "default" }: { variant?: "default" | "right
   );
 }
 
-// ==================== ADOBE LOGO ====================
-function AdobeLogo({ className = "", priority = false }: { className?: string; priority?: boolean }) {
+// ==================== GOOGLE ADS LOGO ====================
+function GoogleAdsLogo({ className = "" }: { className?: string }) {
   return (
-    <Image
-      src="/adobe-logo.png"
-      alt="Adobe"
-      className={className}
-      width={136}
-      height={27}
-      priority={priority}
-      unoptimized
-    />
+    <span
+      className={`inline-flex items-baseline gap-[5px] select-none ${className}`}
+      style={{ fontFamily: "'Google Sans', 'Product Sans', var(--font-roboto), Arial, sans-serif" }}
+      aria-label="Google Ads"
+      role="img"
+    >
+      <span className="text-[25px] leading-none font-medium tracking-[-0.01em]">
+        <span className="text-[#4285F4]">G</span>
+        <span className="text-[#EA4335]">o</span>
+        <span className="text-[#FBBC05]">o</span>
+        <span className="text-[#4285F4]">g</span>
+        <span className="text-[#34A853]">l</span>
+        <span className="text-[#EA4335]">e</span>
+      </span>
+      <span className="text-[25px] leading-none font-medium text-[#5F6368]">Ads</span>
+    </span>
   );
 }
 
 // ==================== WAVE FOOTER ====================
-function AdobeWave() {
+function GoogleWave() {
   return (
     <div className="absolute bottom-0 left-0 right-0 h-36 overflow-hidden z-20">
       <svg
@@ -128,12 +138,12 @@ function AdobeWave() {
       >
         <defs>
           <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#FF1A1A" />
-            <stop offset="35%" stopColor="#E60C00" />
-            <stop offset="100%" stopColor="#5C0000" />
+            <stop offset="0%" stopColor="#4285F4" />
+            <stop offset="35%" stopColor="#1A73E8" />
+            <stop offset="100%" stopColor="#174EA6" />
           </linearGradient>
         </defs>
-        {/* Matches the Adobe wave: peak left, trough right, bright→dark red */}
+        {/* Google Ads wave: peak left, trough right, light→deep Google blue */}
         <path
           fill="url(#waveGradient)"
           d="M0,95 C70,35 130,25 200,75 C270,125 340,140 500,55 L500,180 L0,180 Z"
@@ -152,18 +162,6 @@ function AdobeWave() {
   );
 }
 
-// ==================== GOOGLE ICON ====================
-function GoogleIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" />
-      <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
-      <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.951H.957C.348 6.174 0 7.55 0 9s.348 2.826.957 4.049l3.007-2.342z" />
-      <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.582C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.951L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z" />
-    </svg>
-  );
-}
-
 function GoogleWordmark() {
   return (
     <div className="flex items-center justify-center select-none" aria-hidden="true">
@@ -178,33 +176,6 @@ function GoogleWordmark() {
         <span style={{ color: "#34A853" }}>l</span>
         <span style={{ color: "#EA4335" }}>e</span>
       </span>
-    </div>
-  );
-}
-
-// ==================== CALENDAR HERO ICON ====================
-function CalendarHeroIcon() {
-  return (
-    <div className="relative inline-flex items-center justify-center">
-      <span className="absolute -top-2.5 -left-4 text-[#D93025]/40 font-bold text-lg sparkle-animation">
-        +
-      </span>
-      <span className="absolute -top-3.5 right-1 text-[#D93025]/40 font-bold text-base sparkle-animation sparkle-animation-delay-1">
-        +
-      </span>
-      <span className="absolute -bottom-1 -right-5 text-[#D93025]/40 font-bold text-xl sparkle-animation sparkle-animation-delay-2">
-        —
-      </span>
-      <div className="w-[70px] h-[70px] rounded-full bg-[#EFF6FF] flex items-center justify-center">
-        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-          <rect x="5" y="8" width="24" height="21" rx="3" stroke="#D93025" strokeWidth="2" />
-          <path d="M5 14h24" stroke="#D93025" strokeWidth="2" />
-          <path d="M12 5v5M22 5v5" stroke="#D93025" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="13" cy="21" r="1.5" fill="#D93025" />
-          <circle cx="17" cy="21" r="1.5" fill="#D93025" />
-          <path d="M20 19c1 1.5 2.5 2.5 4 2.5" stroke="#D93025" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      </div>
     </div>
   );
 }
@@ -1191,40 +1162,6 @@ function DemoSignInModal({
     </GoogleAuthWindowChrome>
   );
 }
-// ==================== LANDING STEP ====================
-function LandingStep({ onContinue }: { onContinue: () => void }) {
-  return (
-    <div className="flex items-center justify-center min-h-full p-10 fade-in-up">
-      <div className="text-center max-w-xs">
-        <div className="flex justify-center mb-5">
-          <CalendarHeroIcon />
-        </div>
-        <h2 className="text-[22px] font-bold text-[#D93025] mb-3 leading-tight">
-          Let&apos;s schedule your meeting!
-        </h2>
-        <p className="text-[13px] text-[#5F6368] mb-7 leading-relaxed">
-          Sign in with Google to securely verify your booking and help us provide a safe, seamless scheduling experience.
-        </p>
-        <button
-          onClick={onContinue}
-          className="google-btn-hover inline-flex items-center gap-3 px-6 py-2.5 bg-white border-[1.5px] border-[#3C4043] rounded-full text-[#3C4043] text-[14px] font-medium cursor-pointer"
-          style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.15)" }}
-        >
-          <GoogleIcon />
-          Continue with Google
-        </button>
-        <div className="flex items-center justify-center gap-1.5 mt-5">
-          <Lock className="w-3 h-3 text-[#D93025] flex-shrink-0" />
-          <p className="text-[12px] text-[#5F6368]">
-            Secure sign-in. No posts. Your privacy is protected.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
 // ==================== SCHEDULE STEP ====================
 function ScheduleStep({
   onSelectSlot,
@@ -1322,11 +1259,11 @@ function ScheduleStep({
                   relative w-full aspect-square rounded-lg text-[13px] font-medium flex items-center justify-center transition-all duration-150 cursor-pointer
                   ${day.date === 0 ? "invisible" : ""}
                   ${day.isPast ? "text-[#DADCE0] cursor-not-allowed" : ""}
-                  ${day.isToday ? "ring-1.5 ring-[#D93025]/30" : ""}
+                  ${day.isToday ? "ring-1.5 ring-[#1A73E8]/30" : ""}
                   ${selectedDate && day.fullDate.toDateString() === selectedDate.toDateString()
-                    ? "bg-[#D93025] text-white shadow-sm"
+                    ? "bg-[#1A73E8] text-white shadow-sm"
                     : day.available
-                    ? "text-[#202124] hover:bg-[#FFF0F0] hover:text-[#D93025]"
+                    ? "text-[#202124] hover:bg-[#E8F0FE] hover:text-[#1A73E8]"
                     : "text-[#DADCE0] cursor-not-allowed"
                   }
                 `}
@@ -1355,7 +1292,7 @@ function ScheduleStep({
                       ${!slot.available
                         ? "text-[#DADCE0] border-[#E8EAED] bg-[#F8F9FA] cursor-not-allowed line-through"
                         : selectedTime === slot.time
-                        ? "bg-[#D93025] text-white border-[#D93025] shadow-sm"
+                        ? "bg-[#1A73E8] text-white border-[#1A73E8] shadow-sm"
                         : "bg-white text-[#202124] border-[#DADCE0] time-slot-hover"
                       }
                     `}
@@ -1368,7 +1305,7 @@ function ScheduleStep({
                 <div className="mt-3 pt-3 border-t border-[#E8EAED]">
                   <Button
                     onClick={handleConfirm}
-                    className="w-full bg-[#D93025] hover:bg-[#B71C1C] text-white rounded-full py-2 text-[13px] font-semibold transition-colors cursor-pointer"
+                    className="w-full bg-[#1A73E8] hover:bg-[#1765CC] text-white rounded py-2 text-[13px] font-semibold transition-colors cursor-pointer"
                   >
                     Next <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
                   </Button>
@@ -1418,8 +1355,8 @@ function ConfirmStep({
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }}
           className="w-full bg-white rounded-xl border border-[#E8EAED] p-5 shadow-sm">
           <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[#E8EAED]">
-            <div className="w-9 h-9 rounded-full bg-[#FFF0F0] flex items-center justify-center">
-              <CalendarDays className="w-4.5 h-4.5 text-[#D93025]" />
+            <div className="w-9 h-9 rounded-full bg-[#E8F0FE] flex items-center justify-center">
+              <CalendarDays className="w-4.5 h-4.5 text-[#1A73E8]" />
             </div>
             <div>
               <h3 className="text-[13px] font-bold text-[#202124]">30 Minute Meeting</h3>
@@ -1468,16 +1405,16 @@ function ConfirmStep({
           <div>
             <label htmlFor="name" className="block text-[11px] font-medium text-[#80868B] mb-1">Your Name</label>
             <input id="name" type="text" value={booking.name} readOnly placeholder="John Doe"
-              className="w-full px-3.5 py-2 rounded-lg border border-[#DADCE0] bg-[#F8F9FA] text-[13px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#D93025]/20 focus:border-[#D93025]" />
+              className="w-full px-3.5 py-2 rounded-lg border border-[#DADCE0] bg-[#F8F9FA] text-[13px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8]" />
           </div>
           <div>
             <label htmlFor="email" className="block text-[11px] font-medium text-[#80868B] mb-1">Your Email</label>
             <input id="email" type="email" value={booking.email} readOnly placeholder="john@example.com"
-              className="w-full px-3.5 py-2 rounded-lg border border-[#DADCE0] bg-[#F8F9FA] text-[13px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#D93025]/20 focus:border-[#D93025]" />
+              className="w-full px-3.5 py-2 rounded-lg border border-[#DADCE0] bg-[#F8F9FA] text-[13px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8]" />
           </div>
         </div>
         <Button onClick={onConfirm} disabled={isSubmitting}
-          className="w-full mt-5 bg-[#D93025] hover:bg-[#B71C1C] text-white rounded-full py-2.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-60">
+          className="w-full mt-5 bg-[#1A73E8] hover:bg-[#1765CC] text-white rounded py-2.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:opacity-60">
           {isSubmitting ? (
             <span className="flex items-center gap-2">
               <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -1508,7 +1445,7 @@ function SuccessStep({ booking, profile, onReset }: { booking: BookingData; prof
       <div className="bg-white rounded-xl border border-[#E8EAED] p-4 max-w-xs w-full mb-5 shadow-sm">
         <div className="space-y-2.5 text-left">
           <div className="flex items-center gap-2.5">
-            <CalendarDays className="w-3.5 h-3.5 text-[#D93025]" />
+            <CalendarDays className="w-3.5 h-3.5 text-[#1A73E8]" />
             <div>
               <p className="text-[11px] text-[#80868B]">Date</p>
               <p className="text-[13px] font-semibold text-[#202124]">
@@ -1517,14 +1454,14 @@ function SuccessStep({ booking, profile, onReset }: { booking: BookingData; prof
             </div>
           </div>
           <div className="flex items-center gap-2.5">
-            <Clock className="w-3.5 h-3.5 text-[#D93025]" />
+            <Clock className="w-3.5 h-3.5 text-[#1A73E8]" />
             <div>
               <p className="text-[11px] text-[#80868B]">Time</p>
               <p className="text-[13px] font-semibold text-[#202124]">{booking.time}</p>
             </div>
           </div>
           <div className="flex items-center gap-2.5">
-            <Phone className="w-3.5 h-3.5 text-[#D93025]" />
+            <Phone className="w-3.5 h-3.5 text-[#1A73E8]" />
             <div>
               <p className="text-[11px] text-[#80868B]">Type</p>
               <p className="text-[13px] font-semibold text-[#202124]">Phone call &middot; 30 min</p>
@@ -1540,14 +1477,20 @@ function SuccessStep({ booking, profile, onReset }: { booking: BookingData; prof
 }
 
 // ==================== LEFT PANEL ====================
-function LeftPanel({ profile }: { profile: Profile }) {
+function LeftPanel({ profile, onSignIn }: { profile: Profile; onSignIn: () => void }) {
   return (
     <div className="relative bg-white flex flex-col overflow-hidden w-full">
       <DecorativeDrops variant="default" />
 
-      {/* Logo */}
-      <div className="relative z-10 px-8 pt-8 flex justify-center">
-        <AdobeLogo className="h-7 w-auto" priority />
+      {/* Logo + Sign in */}
+      <div className="relative z-10 px-8 pt-6 flex items-center justify-between">
+        <GoogleAdsLogo />
+        <button
+          onClick={onSignIn}
+          className="rounded-[4px] border border-[#DADCE0] bg-white px-[18px] py-[7px] text-[13px] font-medium text-[#1A73E8] transition-colors hover:bg-[#F8F9FA] cursor-pointer"
+        >
+          Sign in
+        </button>
       </div>
 
       {/* Profile - centered in remaining space above wave */}
@@ -1562,9 +1505,9 @@ function LeftPanel({ profile }: { profile: Profile }) {
             <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-[#00C853] rounded-full border-2 border-white status-pulse" />
           </div>
 
-          <h3 className="text-[20px] font-bold text-[#FA0C00] mb-0.5">{profile.name}</h3>
-          <p className="text-[14px] text-[#666666] mb-0.5">{profile.title}</p>
-          <p className="text-[13px]"><a href="#" className="text-[#1967D2] hover:underline font-medium">{profile.company}</a></p>
+          <h3 className="text-[20px] font-bold text-[#202124] mb-0.5">{profile.name}</h3>
+          <p className="text-[14px] text-[#5F6368] mb-0.5">{profile.title}</p>
+          <p className="text-[13px]"><a href="#" className="text-[#1A73E8] hover:underline font-medium">{profile.company}</a></p>
         </div>
 
         {/* Divider */}
@@ -1575,10 +1518,10 @@ function LeftPanel({ profile }: { profile: Profile }) {
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-full bg-[#E8F0FE] flex items-center justify-center flex-shrink-0">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="13" r="8" stroke="#D93025" strokeWidth="1.8" />
-                <path d="M12 9v5l3 2" stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M9 3h6" stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M12 3v2" stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="12" cy="13" r="8" stroke="#1A73E8" strokeWidth="1.8" />
+                <path d="M12 9v5l3 2" stroke="#1A73E8" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M9 3h6" stroke="#1A73E8" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M12 3v2" stroke="#1A73E8" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
             </div>
             <div>
@@ -1591,7 +1534,7 @@ function LeftPanel({ profile }: { profile: Profile }) {
             <div className="w-9 h-9 rounded-full bg-[#E8F0FE] flex items-center justify-center flex-shrink-0">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                  stroke="#D93025" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  stroke="#1A73E8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div>
@@ -1602,7 +1545,7 @@ function LeftPanel({ profile }: { profile: Profile }) {
       </div>
 
       {/* Wave footer */}
-      <AdobeWave />
+      <GoogleWave />
     </div>
   );
 }
@@ -1649,77 +1592,99 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F0F4FA] flex items-center justify-center p-4 md:p-8">
+    <div className="min-h-screen bg-white">
       <DemoSignInModal open={demoOpen} onClose={() => setDemoOpen(false)} />
-      <main className="w-full max-w-[880px] mx-auto">
-        <div className="bg-white rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[540px] md:min-h-[560px]"
-          style={{ boxShadow: "0 10px 40px rgba(0,0,0,0.08)" }}>
 
-          {/* Left Panel - Profile */}
-          <div className="hidden md:flex border-r border-[#F1F3F4]">
-            <LeftPanel profile={profile} />
-          </div>
+      {step === "landing" ? (
+        /* ==================== GOOGLE ADS MARKETING LANDING ==================== */
+        <div className="fade-in-up">
+          <SiteNav onSignIn={() => setDemoOpen(true)} />
+          <main>
+            <Hero onContinue={handleContinue} />
+            <GoalCards />
+          </main>
+          <SiteFooter />
+        </div>
+      ) : (
+        /* ============ BOOKING FLOW (schedule / confirm / success) ============ */
+        <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4 md:p-8">
+          <main className="w-full max-w-[880px] mx-auto">
+            <div
+              className="bg-white rounded-xl overflow-hidden border border-[#DADCE0] shadow-[0_2px_12px_rgba(60,64,67,0.12)]"
+            >
+              {/* Google Ads signature top bar */}
+              <div className="h-[6px] bg-[#1A73E8]" aria-hidden="true" />
 
-          {/* Right Panel - Scheduling */}
-          <div className="relative overflow-hidden min-h-[540px]"
-            style={{ backgroundColor: "#F8FBFF" }}>
-            <DecorativeDrops variant="right" />
+              <div className="grid grid-cols-1 md:grid-cols-2 min-h-[540px] md:min-h-[560px]">
 
-            {/* Watermark logo - bottom RIGHT */}
-            <div className="absolute -bottom-2 -right-2 opacity-[0.08] pointer-events-none" aria-hidden="true">
-              <Image src="/adobe-logo.png" alt="" className="h-24 w-auto" width={240} height={48} aria-hidden="true" unoptimized />
+                {/* Left Panel - Profile */}
+                <div className="hidden md:flex border-r border-[#E8EAED]">
+                  <LeftPanel profile={profile} onSignIn={() => setDemoOpen(true)} />
+                </div>
+
+                {/* Right Panel - Scheduling */}
+                <div className="relative overflow-hidden min-h-[540px]"
+                  style={{ backgroundColor: "#F8F9FA" }}>
+                  <DecorativeDrops variant="right" />
+
+                  {/* Watermark logo - bottom RIGHT */}
+                  <div className="absolute -bottom-3 -right-3 opacity-[0.08] pointer-events-none" aria-hidden="true">
+                    <span
+                      className="text-[64px] leading-none font-medium tracking-[-0.02em] text-[#5F6368]"
+                      style={{ fontFamily: "'Google Sans', 'Product Sans', var(--font-roboto), Arial, sans-serif" }}
+                    >
+                      Google Ads
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 h-full">
+                    <AnimatePresence mode="wait">
+                      {step === "schedule" && (
+                        <motion.div key="schedule" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
+                          <ScheduleStep onSelectSlot={handleSelectSlot} onBack={handleBack} />
+                        </motion.div>
+                      )}
+                      {step === "confirm" && (
+                        <motion.div key="confirm" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
+                          <ConfirmStep booking={booking} profile={profile} onConfirm={handleConfirm} onBack={handleBack} isSubmitting={isSubmitting} />
+                        </motion.div>
+                      )}
+                      {step === "success" && (
+                        <motion.div key="success" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="h-full">
+                          <SuccessStep booking={booking} profile={profile} onReset={handleReset} />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="relative z-10 h-full">
-              <AnimatePresence mode="wait">
-                {step === "landing" && (
-                  <motion.div key="landing" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
-                    <LandingStep onContinue={handleContinue} />
-                  </motion.div>
-                )}
-                {step === "schedule" && (
-                  <motion.div key="schedule" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
-                    <ScheduleStep onSelectSlot={handleSelectSlot} onBack={handleBack} />
-                  </motion.div>
-                )}
-                {step === "confirm" && (
-                  <motion.div key="confirm" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="h-full">
-                    <ConfirmStep booking={booking} profile={profile} onConfirm={handleConfirm} onBack={handleBack} isSubmitting={isSubmitting} />
-                  </motion.div>
-                )}
-                {step === "success" && (
-                  <motion.div key="success" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="h-full">
-                    <SuccessStep booking={booking} profile={profile} onReset={handleReset} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+            {/* Mobile-only profile bar */}
+            <div className="md:hidden mt-3 bg-white rounded-xl shadow-sm border border-[#E8EAED] p-3.5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-[#E8EAED] flex-shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-bold text-[#202124] truncate">{profile.name}</p>
+                <p className="text-[11px] text-[#80868B]">{profile.title} &middot; {profile.company}</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 bg-[#00C853] rounded-full" />
+                <span className="text-[11px] text-[#1E8E3E] font-medium">Available</span>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* Mobile-only profile bar */}
-        <div className="md:hidden mt-3 bg-white rounded-xl shadow-sm border border-[#E8EAED] p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-[#E8EAED] flex-shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-bold text-[#202124] truncate">{profile.name}</p>
-            <p className="text-[11px] text-[#80868B]">{profile.title} &middot; {profile.company}</p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 bg-[#00C853] rounded-full" />
-            <span className="text-[11px] text-[#1E8E3E] font-medium">Available</span>
-          </div>
+            {/* Footer */}
+            <footer className="mt-3 text-center pb-2">
+              <p className="text-[11px] text-[#9AA0A6]">
+                Powered by <span className="font-semibold text-[#5F6368]">Google Ads</span> &middot; Book a meeting with a Google Ads expert
+              </p>
+            </footer>
+          </main>
         </div>
-
-        {/* Footer */}
-        <footer className="mt-3 text-center pb-2">
-          <p className="text-[11px] text-[#9AA0A6]">
-            Powered by <span className="font-semibold text-[#5F6368]">Adobe</span> &middot; Careers at Adobe
-          </p>
-        </footer>
-      </main>
+      )}
     </div>
   );
 }

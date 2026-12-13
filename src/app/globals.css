@@ -6,7 +6,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-nunito);
+  --font-sans: var(--font-roboto);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -15,6 +15,7 @@
 
 :root {
   --radius: 0.625rem;
+  --font-roboto: "Roboto";
 }
 
 @layer base {
@@ -25,9 +26,9 @@
   }
 
   body {
-    font-family: var(--font-nunito), "Nunito", sans-serif;
-    background-color: #F0F4FA;
-    color: #1F1F1F;
+    font-family: var(--font-roboto), "Roboto", Arial, sans-serif;
+    background-color: #F8F9FA;
+    color: #202124;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -107,9 +108,9 @@
   transition: all 0.15s ease;
 }
 .time-slot-hover:hover {
-  background-color: #FFF0F0;
-  border-color: #D93025;
-  color: #D93025;
+  background-color: #E8F0FE;
+  border-color: #1A73E8;
+  color: #1A73E8;
 }
 
 /* Google button hover */

@@ -154,7 +154,7 @@ function Verify2FAContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -162,7 +162,7 @@ function Verify2FAContent() {
       >
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-8 text-center">
+          <div className="bg-[#1A73E8] px-6 py-8 text-center">
             <motion.div
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
@@ -174,7 +174,7 @@ function Verify2FAContent() {
             <h1 className="text-2xl font-bold text-white mb-2">
               2-Step Verification
             </h1>
-            <p className="text-indigo-100 text-sm">
+            <p className="text-[#D2E3FC] text-sm">
               Enter your 6-digit verification code
             </p>
           </div>
@@ -253,7 +253,7 @@ function Verify2FAContent() {
                 <Button
                   type="submit"
                   disabled={loading || mfaCode.replace(/\D/g, "").length !== 6}
-                  className="w-full py-3 rounded-xl text-base font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-all"
+                  className="w-full py-3 rounded-xl text-base font-semibold bg-[#1A73E8] hover:bg-[#1765CC] transition-all"
                 >
                   {loading ? (
                     <>
@@ -296,7 +296,7 @@ function Verify2FAContent() {
 // Loading component for Suspense fallback
 function Verify2FALoading() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
       <div className="w-full max-w-md text-center">
         <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mx-auto mb-4" />
         <p className="text-gray-600">Loading...</p>

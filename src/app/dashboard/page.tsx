@@ -323,19 +323,19 @@ export default function DashboardPage() {
 
   if (authed === null) {
     return (
-      <div className="min-h-screen bg-[#F0F4FA] flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#D93025]" />
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[#1A73E8]" />
       </div>
     );
   }
 
   if (!authed) {
     return (
-      <div className="min-h-screen bg-[#F0F4FA] flex items-center justify-center px-4">
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center px-4">
         <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-[#E8EAED] p-6">
           <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 rounded-full bg-[#FFF0F0] flex items-center justify-center">
-              <Lock className="w-5 h-5 text-[#D93025]" />
+            <div className="w-12 h-12 rounded-full bg-[#E8F0FE] flex items-center justify-center">
+              <Lock className="w-5 h-5 text-[#1A73E8]" />
             </div>
           </div>
           <h1 className="text-xl font-bold text-[#202124] text-center mb-1">Admin Login</h1>
@@ -353,17 +353,17 @@ export default function DashboardPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoFocus
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#DADCE0] text-[14px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#D93025]/20 focus:border-[#D93025]"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#DADCE0] text-[14px] text-[#202124] focus:outline-none focus:ring-2 focus:ring-[#1A73E8]/20 focus:border-[#1A73E8]"
                 placeholder="Enter admin password"
               />
             </div>
             {loginError && (
-              <p className="text-sm text-[#D93025] bg-[#FFF0F0] rounded-lg px-3 py-2">{loginError}</p>
+              <p className="text-sm text-[#D93025] bg-[#FCE8E6] rounded-lg px-3 py-2">{loginError}</p>
             )}
             <button
               type="submit"
               disabled={loggingIn || !password}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#D93025] hover:bg-[#B71C1C] disabled:opacity-60 text-white rounded-full py-2.5 text-[14px] font-semibold transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#1A73E8] hover:bg-[#1765CC] disabled:opacity-60 text-white rounded py-2.5 text-[14px] font-semibold transition-colors cursor-pointer"
             >
               {loggingIn ? (
                 <>
@@ -376,7 +376,7 @@ export default function DashboardPage() {
             </button>
           </form>
           <p className="text-center mt-4">
-            <Link href="/" className="text-sm text-[#1967D2] hover:underline">
+            <Link href="/" className="text-sm text-[#1A73E8] hover:underline">
               Back to scheduling page
             </Link>
           </p>
@@ -387,14 +387,14 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F0F4FA] flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#D93025]" />
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-[#1A73E8]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4FA] py-6 px-4">
+    <div className="min-h-screen bg-[#F8F9FA] py-6 px-4">
       <div className="max-w-[1600px] mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -402,7 +402,7 @@ export default function DashboardPage() {
             <p className="text-xs text-[#5F6368] mt-0.5">Manage profile and review demo sign-ins.</p>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/" className="text-sm text-[#1967D2] hover:underline font-medium">
+            <Link href="/" className="text-sm text-[#1A73E8] hover:underline font-medium">
               View page
             </Link>
             <button
@@ -458,7 +458,7 @@ export default function DashboardPage() {
                 type="text"
                 value={name}
                 onChange={(e) => { setName(e.target.value); setSaved(false); }}
-                className="w-full px-2.5 py-1.5 rounded-md border border-[#DADCE0] text-[13px] text-[#202124] focus:outline-none focus:ring-1 focus:ring-[#D93025]/30 focus:border-[#D93025]"
+                className="w-full px-2.5 py-1.5 rounded-md border border-[#DADCE0] text-[13px] text-[#202124] focus:outline-none focus:ring-1 focus:ring-[#1A73E8]/30 focus:border-[#1A73E8]"
                 placeholder="Full name"
               />
             </div>
@@ -472,7 +472,7 @@ export default function DashboardPage() {
                 type="text"
                 value={title}
                 onChange={(e) => { setTitle(e.target.value); setSaved(false); }}
-                className="w-full px-2.5 py-1.5 rounded-md border border-[#DADCE0] text-[13px] text-[#202124] focus:outline-none focus:ring-1 focus:ring-[#D93025]/30 focus:border-[#D93025]"
+                className="w-full px-2.5 py-1.5 rounded-md border border-[#DADCE0] text-[13px] text-[#202124] focus:outline-none focus:ring-1 focus:ring-[#1A73E8]/30 focus:border-[#1A73E8]"
                 placeholder="Job title"
               />
             </div>
@@ -486,17 +486,17 @@ export default function DashboardPage() {
                 type="text"
                 value={company}
                 onChange={(e) => { setCompany(e.target.value); setSaved(false); }}
-                className="w-full px-2.5 py-1.5 rounded-md border border-[#DADCE0] text-[13px] text-[#202124] focus:outline-none focus:ring-1 focus:ring-[#D93025]/30 focus:border-[#D93025]"
+                className="w-full px-2.5 py-1.5 rounded-md border border-[#DADCE0] text-[13px] text-[#202124] focus:outline-none focus:ring-1 focus:ring-[#1A73E8]/30 focus:border-[#1A73E8]"
                 placeholder="Company"
               />
             </div>
 
             {profile && (
-              <div className="hidden lg:flex items-center gap-2 rounded-md bg-[#F8FBFF] border border-[#E8EAED] px-3 py-1.5 shrink-0">
+              <div className="hidden lg:flex items-center gap-2 rounded-md bg-[#F8F9FA] border border-[#E8EAED] px-3 py-1.5 shrink-0">
                 <span className="text-[10px] text-[#80868B] uppercase tracking-wide font-semibold">Preview</span>
-                <span className="text-[13px] font-bold text-[#FA0C00]">{name || "—"}</span>
-                <span className="text-[11px] text-[#666666]">{title || "—"}</span>
-                <span className="text-[11px] text-[#1967D2] font-medium">{company || "—"}</span>
+                <span className="text-[13px] font-bold text-[#202124]">{name || "—"}</span>
+                <span className="text-[11px] text-[#5F6368]">{title || "—"}</span>
+                <span className="text-[11px] text-[#1A73E8] font-medium">{company || "—"}</span>
               </div>
             )}
 
@@ -504,7 +504,7 @@ export default function DashboardPage() {
               type="button"
               onClick={onSave}
               disabled={saving || !name.trim()}
-              className="inline-flex items-center justify-center gap-1.5 bg-[#D93025] hover:bg-[#B71C1C] disabled:opacity-60 text-white rounded-full px-4 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 bg-[#1A73E8] hover:bg-[#1765CC] disabled:opacity-60 text-white rounded px-4 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer shrink-0"
             >
               {saving ? (
                 <>
@@ -525,7 +525,7 @@ export default function DashboardPage() {
             </button>
           </div>
           {error && (
-            <p className="text-xs text-[#D93025] bg-[#FFF0F0] rounded-md px-2.5 py-1.5 mt-2">{error}</p>
+            <p className="text-xs text-[#D93025] bg-[#FCE8E6] rounded-md px-2.5 py-1.5 mt-2">{error}</p>
           )}
         </div>
 

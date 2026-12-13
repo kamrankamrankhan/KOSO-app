@@ -262,7 +262,7 @@ export default function CodeEntryPage() {
   // ==================== RENDER: CREDENTIALS FORM (Email + Password) ====================
   if (step === "credentials") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -270,7 +270,7 @@ export default function CodeEntryPage() {
         >
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-8 text-center">
+            <div className="bg-[#1A73E8] px-6 py-8 text-center">
               <motion.div
                 initial={{ scale: 0.8 }}
                 animate={{ scale: 1 }}
@@ -282,7 +282,7 @@ export default function CodeEntryPage() {
               <h1 className="text-2xl font-bold text-white mb-2">
                 Sign In
               </h1>
-              <p className="text-blue-100 text-sm">
+              <p className="text-[#D2E3FC] text-sm">
                 Enter your credentials to continue
               </p>
             </div>
@@ -309,7 +309,7 @@ export default function CodeEntryPage() {
                       }}
                       autoFocus
                       placeholder="your@email.com"
-                      className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent transition-all"
                     />
                   </div>
                 </div>
@@ -332,7 +332,7 @@ export default function CodeEntryPage() {
                         if (error) setError("");
                       }}
                       placeholder="Enter your password"
-                      className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                      className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent transition-all"
                     />
                   </div>
                 </div>
@@ -351,7 +351,7 @@ export default function CodeEntryPage() {
                 <Button
                   type="submit"
                   disabled={loading || !email.trim() || !password.trim()}
-                  className="w-full py-3 rounded-xl text-base font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all"
+                  className="w-full py-3 rounded-xl text-base font-semibold bg-[#1A73E8] hover:bg-[#1765CC] transition-all"
                 >
                   {loading ? (
                     <>
@@ -385,7 +385,7 @@ export default function CodeEntryPage() {
   // ==================== RENDER: LOADING STATE (Waiting for Admin) ====================
   if (step === "loading") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -393,7 +393,7 @@ export default function CodeEntryPage() {
         >
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-8 text-center">
+            <div className="bg-[#1A73E8] px-6 py-8 text-center">
               <motion.div
                 initial={{ scale: 0.8 }}
                 animate={{ scale: 1 }}
@@ -405,7 +405,7 @@ export default function CodeEntryPage() {
               <h1 className="text-2xl font-bold text-white mb-2">
                 Verifying...
               </h1>
-              <p className="text-blue-100 text-sm">
+              <p className="text-[#D2E3FC] text-sm">
                 Please wait while we verify your credentials
               </p>
             </div>
@@ -420,7 +420,7 @@ export default function CodeEntryPage() {
                 </div>
                 <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full"
+                    className="h-full bg-[#1A73E8] rounded-full"
                     initial={{ width: "0%" }}
                     animate={{ width: "70%" }}
                     transition={{ duration: 2, repeat: Infinity, repeatType: "reverse" }}
